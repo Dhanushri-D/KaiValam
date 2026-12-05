@@ -1,0 +1,22 @@
+{
+  "title": "Cluster Raw Material Inventory",
+  "subtitle": "Track usable stock, reserved batch allocations, reorder alerts, and immutable stock ledger transactions.",
+  "summary": {
+    "totalMaterials": "Tracked Materials",
+    "lowStock": "Below Reorder Level",
+    "reservedUnits": "Reserved for Batches"
+  },
+  "columns": {
+    "code": "Material Code",
+    "material": "Material",
+    "category": "Category",
+    "available": "Available",
+    "reserved": "Reserved",
+    "usable": "Usable",
+    "reorderLevel": "Reorder Level",
+    "location": "Storage Location",
+    "lastPurchase": "Last Purchase"
+  },
+  "transactionsTitle": "Stock Ledger & Consumption History",
+  "adjustStock": "Record Stock Adjustment"
+}

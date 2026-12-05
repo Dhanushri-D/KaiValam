@@ -1,0 +1,64 @@
+{
+  "portalTitle": "Admin Portal",
+  "portalSubtitle": "Cluster Control Tower",
+  "nav": {
+    "dashboard": "Dashboard",
+    "orders": "Order Management",
+    "customers": "Customer Management",
+    "mrp": "Material Requirements",
+    "suppliers": "Supplier Management",
+    "comparison": "Price Comparison",
+    "procurement": "Procurement",
+    "bulk": "Bulk Procurement",
+    "inventory": "Inventory Management",
+    "production": "Production Planning",
+    "artisans": "Artisan Management",
+    "tasks": "Task Management",
+    "quality": "Quality Inspection",
+    "attendance": "Attendance Management",
+    "payments": "Artisan Payments",
+    "reports": "Reports & Analytics",
+    "aiAssistant": "AI Assistant",
+    "marketplace": "Marketplace Management",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "title": "Cluster Operations Overview",
+    "subtitle": "Live MongoDB Atlas metrics across orders, procurement, inventory, quality, and artisan payroll.",
+    "activeOrders": "Active Orders",
+    "shortageAlerts": "Material Shortages",
+    "pendingQc": "Pending QC",
+    "pendingPayroll": "Pending Payroll",
+    "weeklyOutput": "Weekly Craft Production Output",
+    "recentActivity": "Recent Operational Alerts",
+    "artisanHighlights": "Active Cluster Artisans",
+    "materialHighlights": "Material Inventory Watch"
+  },
+  "artisans": {
+    "title": "Artisan Cluster Directory",
+    "verify": "Verify",
+    "suspend": "Suspend",
+    "activate": "Activate"
+  },
+  "customers": {
+    "title": "Customer Directory",
+    "orders": "Orders",
+    "spent": "Total Spent"
+  },
+  "reports": {
+    "title": "Reports & Operational Analytics",
+    "aiTitle": "KaiValam AI Operations Assistant",
+    "askPlaceholder": "Ask about material shortages, pending QC, supplier savings, or batch delays...",
+    "askCta": "Analyze Cluster Data",
+    "samplePrompts": [
+      "Which raw materials are below reorder level right now?",
+      "Which artisan batches have pending quality inspections or rework?",
+      "Where can bulk procurement reduce unit cost?"
+    ]
+  },
+  "settings": {
+    "title": "Cluster Configuration & Governance",
+    "languagePref": "Saved Account Language",
+    "accountStatus": "Account Status"
+  }
+}

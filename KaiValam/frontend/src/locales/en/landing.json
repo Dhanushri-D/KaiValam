@@ -1,0 +1,167 @@
+{
+  "badge": "KaiValam • Village-Level Artisan Cluster ERP",
+  "hero": {
+    "title": "Empowering Village Artisan Clusters from Raw Material to Marketplace",
+    "subtitle": "KaiValam unites cluster administrators, rural artisans, raw material suppliers, and conscious buyers on one transparent manufacturing and handmade commerce platform.",
+    "ctaPrimary": "Get Started",
+    "ctaSecondary": "Explore Marketplace",
+    "heroCardLabel": "Active Artisan Clusters",
+    "heroCardSub": "Silk Thread Bangles, Aari Embroidery, Pottery, Crochet & Bamboo"
+  },
+  "stats": {
+    "artisans": "Verified Artisans",
+    "suppliers": "Material Suppliers",
+    "products": "Handmade Products",
+    "orders": "Cluster Orders"
+  },
+  "about": {
+    "eyebrow": "About KaiValam",
+    "title": "Connecting Traditional Rural Craftsmanship with Transparent ERP Discipline",
+    "body1": "Village-level artisan collectives often struggle with raw material shortages, unrecorded quality checks, opaque supplier pricing, and delayed wage calculations.",
+    "body2": "KaiValam replaces scattered notebooks and spreadsheets with a unified, role-aware manufacturing platform paired with a direct handmade marketplace.",
+    "highlights": [
+      "Full traceability from purchase order to QC inspection and customer delivery",
+      "Open comparison between registered suppliers and local market vendors",
+      "Fair, automated artisan wage accounting strictly for accepted quantities"
+    ]
+  },
+  "features": {
+    "eyebrow": "Platform Capabilities",
+    "title": "Everything a Village Craft Cluster Needs in One System",
+    "items": [
+      {
+        "title": "BOM & Material Requirements (MRP)",
+        "desc": "Automatically calculates raw material needs from customer orders and flags shortages before production stalls."
+      },
+      {
+        "title": "Open Supplier Price Comparison",
+        "desc": "Compare registered platform suppliers and local unregistered market quotes side by side on landed cost, grade, and delivery."
+      },
+      {
+        "title": "Cluster Production Tracking",
+        "desc": "Enforce material reservation before starting batches and track every stage from crafting to packaging and delivery."
+      },
+      {
+        "title": "Quality Inspection & Rework",
+        "desc": "Inspect submitted batches, accept passed units, preserve immutable inspection history, and route defects to rework tasks."
+      },
+      {
+        "title": "Accepted-Qty Artisan Payroll",
+        "desc": "Calculate piece-rate, task-based, and daily wages strictly from QC-approved units with duplicate-payout protection."
+      },
+      {
+        "title": "Rule-Based Operational Insights",
+        "desc": "Surface live shortage alerts, production bottlenecks, and supplier landed-cost insights from MongoDB ERP data."
+      }
+    ]
+  },
+  "workflow": {
+    "eyebrow": "How It Works",
+    "title": "Four Connected Steps Across Every Role",
+    "steps": [
+      {
+        "step": "01",
+        "title": "Order & BOM Check",
+        "desc": "Customer or cluster orders trigger BOM checks against usable inventory."
+      },
+      {
+        "step": "02",
+        "title": "Compare & Procure",
+        "desc": "Compare registered and local supplier quotes, raise POs, and verify accepted goods receipts."
+      },
+      {
+        "step": "03",
+        "title": "Craft & Inspect",
+        "desc": "Artisans complete assigned batches and cluster QC inspects every submission with rework tracking."
+      },
+      {
+        "step": "04",
+        "title": "Deliver & Pay Fairly",
+        "desc": "Approved products ship to customers while artisans earn transparent payouts on accepted quantities."
+      }
+    ]
+  },
+  "benefits": {
+    "artisanTitle": "For Village Artisans",
+    "artisanPoints": [
+      "Clear production task assignments and stage checklists",
+      "Timely raw material reservation with zero idle days",
+      "Transparent earnings calculated strictly on accepted units",
+      "Built-in digital storefront to reach buyers directly"
+    ],
+    "supplierTitle": "For Material Suppliers",
+    "supplierPoints": [
+      "Publish material catalogue with bulk & standard rates",
+      "Respond to cluster procurement requests and quotas",
+      "Track PO dispatches, GRN verifications, and payments",
+      "Grow recurring wholesale orders from verified clusters"
+    ],
+    "customerTitle": "For Conscious Customers",
+    "customerPoints": [
+      "100% authentic handmade products from rural women collectives",
+      "Transparent artisan cluster origin and craft story per item",
+      "Custom made-to-order commissions for weddings and gifting",
+      "Live order milestone tracking and verified quality assurance"
+    ]
+  },
+  "marketplacePreview": {
+    "eyebrow": "Live Marketplace Preview",
+    "title": "Freshly Crafted by Rural Artisans",
+    "viewAll": "View Full Marketplace",
+    "empty": "Seed or add handmade products in your cluster to feature them here."
+  },
+  "stories": {
+    "eyebrow": "Artisan Stories",
+    "title": "Voices from Our Craft Clusters",
+    "items": [
+      {
+        "name": "Meena Sundaram",
+        "craft": "Silk Thread Bangles • Coimbatore",
+        "quote": "With transparent piece-rate tracking and collective yarn procurement, our self-help group saves on raw materials every month.",
+        "category": "Thread Bangles"
+      },
+      {
+        "name": "Kavitha Murugan",
+        "craft": "Bamboo Baskets • Pollachi",
+        "quote": "Every batch from split bamboo weaving to QC approval is recorded cleanly, and buyers discover our stall directly online.",
+        "category": "Handmade Baskets"
+      },
+      {
+        "name": "Priya Karthikeyan",
+        "craft": "Aari Embroidery • Tiruppur",
+        "quote": "Custom bridal embroidery requests and clear stage milestones keep both our artisans and customers aligned on delivery dates.",
+        "category": "Aari and Embroidery"
+      }
+    ]
+  },
+  "ctaBanner": {
+    "title": "Ready to Digitalize Your Village Craft Cluster?",
+    "subtitle": "Join KaiValam as an artisan, supplier, customer, or cluster administrator.",
+    "primary": "Choose Your Role",
+    "secondary": "Sign In"
+  },
+  "contact": {
+    "eyebrow": "Contact Cluster Support",
+    "title": "Connect with KaiValam Onboarding Team",
+    "subtitle": "Reach out to onboard a rural craft self-help group, bulk material supplier, or exhibition inquiry.",
+    "location": "Coimbatore & Pollachi Rural Cluster Hub, Tamil Nadu, India",
+    "email": "clusters@kaivalam.in",
+    "form": {
+      "name": "Your Name",
+      "namePlaceholder": "Enter your full name",
+      "email": "Email Address",
+      "emailPlaceholder": "name@example.com",
+      "message": "Message",
+      "messagePlaceholder": "Tell us about your craft cluster, supplier catalogue, or custom requirement...",
+      "submit": "Submit Inquiry",
+      "sentSuccess": "Thank you! Your inquiry has been noted for our cluster onboarding coordinator."
+    }
+  },
+  "footer": {
+    "desc": "AI-Powered ERP and transparent handmade commerce built for village artisan clusters across India.",
+    "quickLinks": "Platform",
+    "onboarding": "Onboarding",
+    "legal": "Governance",
+    "rights": "© {{year}} KaiValam. Crafted for rural manufacturing resilience."
+  }
+}

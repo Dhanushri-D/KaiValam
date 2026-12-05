@@ -1,0 +1,22 @@
+{
+  "portalTitle": "Customer Marketplace",
+  "portalSubtitle": "Handmade Store & Orders",
+  "nav": {
+    "home": "Home",
+    "explore": "Explore Products",
+    "categories": "Categories",
+    "sellers": "Discover Artisans",
+    "madeToOrder": "Custom Orders",
+    "exhibitions": "Exhibitions",
+    "cart": "My Cart",
+    "orders": "My Orders",
+    "account": "Account"
+  },
+  "account": {
+    "title": "Customer Profile & Preferences",
+    "deliveryAddress": "Saved Delivery Address",
+    "languagePreference": "Preferred Language",
+    "recentOrders": "Recent Orders",
+    "recommended": "Recommended Handmade Crafts"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "mrpTitle": "Material Requirements Planning (MRP)",
+  "mrpSubtitle": "Automatically detect shortages from active customer orders and launch bulk or direct procurement.",
+  "suppliersTitle": "Raw Material Suppliers Directory",
+  "comparisonTitle": "Registered vs External Supplier Price Comparison",
+  "procurementTitle": "Purchase Orders & Goods Receipts (GRN)",
+  "bulkTitle": "Collective Bulk Procurement Pool",
+  "columns": {
+    "poCode": "PO Code",
+    "material": "Material",
+    "supplier": "Supplier",
+    "sourceType": "Source",
+    "unitPrice": "Unit Price",
+    "bulkPrice": "Bulk Price",
+    "deliveryFee": "Delivery",
+    "landedCost": "Est. Landed Cost",
+    "grade": "Quality Grade",
+    "leadTime": "Lead Time",
+    "orderedQty": "Ordered Qty",
+    "acceptedQty": "Accepted",
+    "rejectedQty": "Rejected",
+    "status": "Status"
+  },
+  "actions": {
+    "createPo": "Raise Purchase Order",
+    "recordExternalQuote": "Add Local Market Quote",
+    "verifyGrn": "Verify Goods Receipt (GRN)",
+    "createBulkGroup": "Create Collective Order Pool"
+  }
+}

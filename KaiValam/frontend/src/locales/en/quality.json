@@ -1,0 +1,21 @@
+{
+  "title": "Quality Inspection & Rework Hub",
+  "subtitle": "Verify submitted artisan batches, separate accepted units from defects, and manage rework follow-ups.",
+  "columns": {
+    "inspectionCode": "QC Code",
+    "batchCode": "Batch",
+    "artisan": "Artisan",
+    "product": "Product",
+    "submitted": "Submitted",
+    "passed": "Passed",
+    "rejected": "Rejected",
+    "defectCategory": "Defect Category",
+    "remarks": "Inspector Remarks",
+    "status": "Status"
+  },
+  "reworkTitle": "Open Rework Tasks",
+  "actions": {
+    "recordInspection": "Complete QC Inspection",
+    "markReworkComplete": "Submit Rework Batch"
+  }
+}

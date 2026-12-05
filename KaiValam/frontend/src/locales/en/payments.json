@@ -1,0 +1,25 @@
+{
+  "title": "Artisan Payroll & Earnings Ledger",
+  "subtitle": "Payments are computed strictly on QC-accepted quantities with full audit trail and duplicate-payout protection.",
+  "summary": {
+    "pendingAmount": "Pending Approval",
+    "approvedAmount": "Ready for Payout",
+    "paidAmount": "Disbursed Earnings"
+  },
+  "columns": {
+    "paymentCode": "Payment Code",
+    "artisan": "Artisan",
+    "batch": "Batch / Inspection",
+    "method": "Pay Method",
+    "acceptedQty": "Accepted Qty",
+    "rejectedExcluded": "Rejected Excluded",
+    "rate": "Rate",
+    "gross": "Gross Earnings",
+    "paid": "Paid",
+    "status": "Status"
+  },
+  "actions": {
+    "approvePayment": "Approve Payout",
+    "disbursePayment": "Disburse Funds"
+  }
+}

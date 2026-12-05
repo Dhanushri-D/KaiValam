@@ -1,0 +1,37 @@
+{
+  "portalTitle": "Supplier Portal",
+  "portalSubtitle": "Raw Material Hub",
+  "nav": {
+    "dashboard": "Supplier Dashboard",
+    "materials": "My Materials",
+    "pricing": "Price Management",
+    "stock": "Available Stock",
+    "requests": "Purchase Requests",
+    "quotations": "Quotations",
+    "deliveries": "Deliveries",
+    "sales": "Sales History",
+    "settings": "Settings"
+  },
+  "overview": {
+    "title": "Supplier Operations Hub",
+    "subtitle": "Manage raw material listings, bulk pricing tiers, open purchase orders, and delivery updates.",
+    "activeListings": "Active Material Listings",
+    "openPos": "Open Purchase Orders",
+    "totalRevenue": "Fulfilled Sales Value"
+  },
+  "catalogue": {
+    "title": "Raw Material Catalogue",
+    "addListing": "Add Material Listing",
+    "unitPrice": "Unit Price",
+    "bulkPrice": "Bulk Price",
+    "bulkMinQty": "Bulk Min Qty",
+    "grade": "Quality Grade",
+    "deliveryDays": "Delivery Days",
+    "deliveryCharge": "Delivery Fee"
+  },
+  "orders": {
+    "title": "Cluster Purchase Orders & Deliveries",
+    "markDispatched": "Mark Dispatched",
+    "confirmDispatchSuccess": "Purchase order marked as dispatched."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "headline": "Discover Handmade. Support Village Artisans.",
+  "subheading": "Explore authentic handmade products crafted by village artisan clusters and home-based entrepreneurs across India.",
+  "exploreCta": "Explore Products",
+  "sellerCta": "Register Artisan Store",
+  "filters": {
+    "searchPlaceholder": "Search bangles, Aari work, crochet, pottery, artisans...",
+    "category": "Category",
+    "city": "Location",
+    "type": "Fulfillment",
+    "maxPrice": "Max Price",
+    "sortBy": "Sort By",
+    "popular": "Most Popular",
+    "priceLow": "Price: Low to High",
+    "priceHigh": "Price: High to Low",
+    "newest": "Newest First"
+  },
+  "product": {
+    "addToCart": "Add to Cart",
+    "inStock": "{{count}} in stock",
+    "customizable": "Customizable",
+    "reviews": "{{count}} reviews",
+    "prepTime": "Prep time: {{days}}",
+    "viewDetails": "View Details",
+    "materialsUsed": "Craft Materials Used",
+    "reviewsHeading": "Customer Reviews",
+    "writeReview": "Write a Review",
+    "submitReview": "Submit Review"
+  },
+  "cart": {
+    "title": "Your Craft Basket",
+    "empty": "Your basket is empty. Explore handmade items from our clusters!",
+    "subtotal": "Subtotal",
+    "deliveryFee": "Delivery Fee",
+    "total": "Total",
+    "checkout": "Place Cluster Order",
+    "shippingAddress": "Delivery Address",
+    "paymentMethod": "Payment Method",
+    "orderSuccess": "Order placed successfully! You can track production stages in My Orders."
+  },
+  "customOrder": {
+    "title": "Commission Custom Handmade Gifts",
+    "subtitle": "Request bespoke silk thread sets, bridal Aari work, or festive hampers directly from an artisan studio.",
+    "requirements": "Custom Design Requirements",
+    "budgetHint": "Estimated Budget",
+    "submit": "Send Custom Request"
+  }
+}

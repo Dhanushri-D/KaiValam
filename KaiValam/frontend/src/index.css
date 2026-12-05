@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #245B45;
+  --color-forest-dark: #1A4433;
+  --color-forest-light: #2E7357;
+  --color-cream: #FFF8EB;
+  --color-gold: #E7AE43;
+  --color-gold-dark: #C99129;
+  --color-beige: #F8F6F0;
+  --color-charcoal: #252525;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "Noto Sans Tamil", Georgia, serif;
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  background-color: #F8F6F0;
+  color: #252525;
+}
+
+/* Native <dialog> modal scroll containment & styling (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: min(92vw, 760px);
+  max-height: 90dvh;
+}
+
+dialog::backdrop {
+  background: rgba(20, 32, 26, 0.52);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Custom subtle scrollbars */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(36, 91, 69, 0.28) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(36, 91, 69, 0.25);
+  border-radius: 999px;
+}

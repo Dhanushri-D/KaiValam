@@ -1,0 +1,45 @@
+{
+  "portalTitle": "கைவினைஞர் தளம்",
+  "portalSubtitle": "கலைஞர் ஸ்டுடியோ ERP",
+  "nav": {
+    "dashboard": "என் முகப்பு",
+    "orders": "என் ஆர்டர்கள்",
+    "mrp": "மூலப்பொருள் தேவை",
+    "suppliers": "சப்ளையர் தேடல்",
+    "comparison": "விலை ஒப்பீடு",
+    "procurement": "என் கொள்முதல்",
+    "inventory": "என் சரக்கு",
+    "tasks": "என் உற்பத்தி பணிகள்",
+    "workHistory": "தரம் & பணி வரலாறு",
+    "attendance": "வருகைப் பதிவு",
+    "payments": "என் வருமானம்",
+    "digitalStore": "என் டிஜிட்டல் கடை"
+  },
+  "profile": {
+    "title": "என் கைவினைஞர் சுயவிவரம்",
+    "craftCategory": "கைவினை வகை",
+    "experience": "{{years}} ஆண்டு அனுபவம்",
+    "clusterGroup": "தொகுப்பு குழு"
+  },
+  "tasks": {
+    "title": "ஒதுக்கப்பட்ட உற்பத்தி & மறுவேலை பணிகள்",
+    "assignedQty": "ஒதுக்கீடு",
+    "completedQty": "முடிந்தது",
+    "acceptedQty": "ஏற்கப்பட்டது",
+    "rejectedQty": "நிராகரிக்கப்பட்டது",
+    "dueDate": "இறுதித் தேதி",
+    "submitForQc": "தர சோதனைக்குச் சமர்ப்பி",
+    "markProgress": "முன்னேற்றத்தைப் புதுப்பி"
+  },
+  "attendance": {
+    "title": "வருகை & பதிவு",
+    "checkIn": "இன்று வருகை பதிவு செய்",
+    "checkHalfDay": "அரை நாள் குறி"
+  },
+  "store": {
+    "title": "என் டிஜிட்டல் கடை",
+    "addProduct": "புதிய கைவினைப் பொருள் சேர்",
+    "storeUrl": "பொது கடை இணைப்பு",
+    "openStore": "பொது கடையைப் பார்"
+  }
+}

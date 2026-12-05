@@ -1,0 +1,45 @@
+{
+  "portalTitle": "Artisan Portal",
+  "portalSubtitle": "Artisan Studio ERP",
+  "nav": {
+    "dashboard": "My Dashboard",
+    "orders": "My Orders",
+    "mrp": "Material Requirements",
+    "suppliers": "Find Suppliers",
+    "comparison": "Compare Prices",
+    "procurement": "My Purchases",
+    "inventory": "My Inventory",
+    "tasks": "My Production Tasks",
+    "workHistory": "Quality & Work History",
+    "attendance": "Attendance",
+    "payments": "My Earnings",
+    "digitalStore": "My Digital Store"
+  },
+  "profile": {
+    "title": "My Artisan Profile",
+    "craftCategory": "Craft Category",
+    "experience": "{{years}} yrs experience",
+    "clusterGroup": "Cluster Group"
+  },
+  "tasks": {
+    "title": "Assigned Production & Rework Tasks",
+    "assignedQty": "Assigned",
+    "completedQty": "Completed",
+    "acceptedQty": "Accepted",
+    "rejectedQty": "Rejected",
+    "dueDate": "Due Date",
+    "submitForQc": "Submit for QC",
+    "markProgress": "Update Progress"
+  },
+  "attendance": {
+    "title": "Attendance & Check-In",
+    "checkIn": "Check In Present",
+    "checkHalfDay": "Mark Half Day"
+  },
+  "store": {
+    "title": "My Digital Storefront",
+    "addProduct": "Add Handmade Product",
+    "storeUrl": "Public Storefront Link",
+    "openStore": "Preview Public Store"
+  }
+}

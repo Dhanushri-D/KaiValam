@@ -1,0 +1,22 @@
+{
+  "title": "Cluster Production Batches & Tasks",
+  "subtitle": "Enforce material reservation before starting batches and monitor artisan progress across every workflow stage.",
+  "columns": {
+    "batchCode": "Batch Code",
+    "product": "Handmade Product",
+    "requiredQty": "Required Qty",
+    "approvedQty": "Approved Qty",
+    "progress": "Progress",
+    "materialsReserved": "Materials Reserved",
+    "targetDate": "Target Date",
+    "priority": "Priority",
+    "status": "Status"
+  },
+  "actions": {
+    "createBatch": "Plan Production Batch",
+    "reserveMaterials": "Reserve BOM Materials",
+    "startBatch": "Start Production",
+    "assignTask": "Assign Task to Artisan",
+    "updateStage": "Advance Stage"
+  }
+}
