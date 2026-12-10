@@ -170,4 +170,60 @@ describe('Phase 7 KaiValam Enhancements (Images, Validation, EN/TA i18n, Logout)
     expect(apiClient.post).toHaveBeenCalledWith('/auth/logout');
     expect(screen.queryByText('Protected Admin Workspace')).not.toBeInTheDocument();
   });
+
+  it('closes the account menu on outside click and saves editable profile fields', async () => {
+    const user = {
+      id: 'admin-profile-1',
+      fullName: 'Demo Admin',
+      email: 'admin.demo@kaivalam.test',
+      phone: '+919000001001',
+      role: 'ADMIN',
+      profileImageUrl: '/images/hero-artisans.jpg',
+      preferredLanguage: 'en',
+    };
+    apiClient.post.mockResolvedValueOnce({
+      data: { data: { accessToken: 'admin-jwt', user } },
+    });
+    apiClient.patch.mockResolvedValueOnce({
+      data: { data: { ...user, fullName: 'Updated Admin', phone: '+919000001002' } },
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AuthProvider>
+          <ErpProvider>
+            <PortalShell
+              portalSubtitle="Admin Control Center"
+              navItems={[]}
+              activeNav="dashboard"
+              onSelectNav={() => {}}
+            >
+              <div>Admin Workspace</div>
+            </PortalShell>
+          </ErpProvider>
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    const accountButton = await screen.findByRole('button', { name: /Demo Admin/i });
+    fireEvent.click(accountButton);
+    expect(screen.getByText('Signed in as')).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(screen.queryByText('Signed in as')).not.toBeInTheDocument());
+
+    fireEvent.click(accountButton);
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit profile' }));
+    const nameField = await screen.findByLabelText('Full name');
+    fireEvent.change(nameField, { target: { value: 'Updated Admin' } });
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '+919000001002' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(apiClient.patch).toHaveBeenCalledWith('/users/me/profile', {
+      fullName: 'Updated Admin',
+      phone: '+919000001002',
+      profileImageUrl: '/images/hero-artisans.jpg',
+    });
+    expect(screen.getByRole('button', { name: /Updated Admin/i })).toBeInTheDocument();
+  });
 });

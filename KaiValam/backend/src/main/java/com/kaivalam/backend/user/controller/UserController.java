@@ -4,6 +4,7 @@ import com.kaivalam.backend.common.constants.AppConstants;
 import com.kaivalam.backend.common.response.ApiResponse;
 import com.kaivalam.backend.common.response.PageResponse;
 import com.kaivalam.backend.user.dto.UpdateAccountStatusRequest;
+import com.kaivalam.backend.user.dto.UpdateUserProfileRequest;
 import com.kaivalam.backend.user.dto.UserSummaryDto;
 import com.kaivalam.backend.user.model.Role;
 import com.kaivalam.backend.user.service.UserService;
@@ -29,6 +30,14 @@ public class UserController {
     @Operation(summary = "Get current authenticated user")
     public ApiResponse<UserSummaryDto> getMe() {
         return ApiResponse.ok(userService.getCurrentUserProfile());
+    }
+
+    @PatchMapping("/me/profile")
+    @Operation(summary = "Update current user's account and role profile")
+    public ApiResponse<UserSummaryDto> updateMyProfile(
+            @Valid @RequestBody UpdateUserProfileRequest request
+    ) {
+        return ApiResponse.ok("Profile updated", userService.updateCurrentUserProfile(request));
     }
 
     @PatchMapping("/me/language")

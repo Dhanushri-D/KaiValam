@@ -147,6 +147,16 @@ export function AuthProvider({ children }) {
     return null;
   };
 
+  const updateProfile = async (payload) => {
+    const res = await apiClient.patch('/users/me/profile', payload);
+    const updatedUser = res.data?.data;
+    if (!updatedUser) {
+      throw new Error('Invalid profile update response from server.');
+    }
+    setUser(updatedUser);
+    return updatedUser;
+  };
+
   const value = {
     user,
     loading,
@@ -157,6 +167,7 @@ export function AuthProvider({ children }) {
     registerCustomer,
     logout,
     updateLanguagePreference,
+    updateProfile,
     refreshMe,
     getDashboardPathForRole,
   };

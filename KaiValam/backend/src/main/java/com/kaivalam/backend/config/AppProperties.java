@@ -61,6 +61,7 @@ public class AppProperties {
         @Setter
         public static class SeedConfig {
             private boolean enabled = false;
+            private boolean requirePassword = false;
             private String password = "";
         }
     }

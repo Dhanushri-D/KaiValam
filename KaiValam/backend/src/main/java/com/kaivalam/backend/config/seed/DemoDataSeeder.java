@@ -31,6 +31,14 @@ public class DemoDataSeeder implements ApplicationRunner {
             log.debug("Demo data seeding disabled (app.demo.seed.enabled=false).");
             return;
         }
+        String demoPassword = appProperties.getDemo().getSeed().getPassword();
+        if (appProperties.getDemo().getSeed().isRequirePassword()
+                && (demoPassword == null
+                || !demoPassword.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^a-zA-Z0-9\\s]).{12,72}$"))) {
+            throw new IllegalStateException(
+                    "DEMO_SEED_PASSWORD must be 12-72 characters and include uppercase, lowercase, a number, and a special character."
+            );
+        }
         seedAll();
     }
 

@@ -97,6 +97,12 @@ public class DemoSupplierSeeder {
         ensureExternalQuote("EXT-SEED-003", "Erode Wholesale Packaging Depot", "+919443112203", "Erode",
                 materials.get("MAT-SEED-007"), "26.50", 300, "Grade A", "95.00", 3, users.adminUser().getId(),
                 "Lowest unit price but higher freight for small runs");
+        ensureExternalQuote("EXT-SEED-004", "Thanjavur Clay Market", "+919443112204", "Thanjavur",
+                materials.get("MAT-SEED-006"), "118.00", 75, "Grade A", "45.00", 2, users.adminUser().getId(),
+                "Small-lot brass findings with local pickup available");
+        ensureExternalQuote("EXT-SEED-005", "Salem Fibre Wholesale", "+919443112205", "Salem",
+                materials.get("MAT-SEED-004"), "82.00", 140, "Grade A", "55.00", 2, users.adminUser().getId(),
+                "Natural-tone yarn skeins suitable for crochet and woven trim");
 
         return materials;
     }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -10,12 +10,17 @@ import {
   AlertTriangle,
   Info,
   LogOut,
+  Camera,
+  Pencil,
+  Save,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useErp } from '../context/ErpContext';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ProfileImage } from './AppImages';
+import { erpApi } from '../api/erpApi';
+import { extractApiError } from '../api/client';
 
 export function PortalShell({
   portalSubtitle,
@@ -33,15 +38,186 @@ export function PortalShell({
     markAllNotificationsRead,
     toasts,
   } = useErp();
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
   const { t } = useTranslation('common');
   const navigate = useNavigate();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [profileEditorOpen, setProfileEditorOpen] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(false);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState('');
+  const [profileDraft, setProfileDraft] = useState({});
+  const [profileImageFile, setProfileImageFile] = useState(null);
+  const [profileImagePreview, setProfileImagePreview] = useState('');
+  const accountRef = useRef(null);
+  const notificationRef = useRef(null);
 
   const unreadCount = notifications.filter((n) => n.unread).length;
+
+  useEffect(() => {
+    const closeMenusOnOutsideClick = (event) => {
+      if (!accountRef.current?.contains(event.target)) setAccountOpen(false);
+      if (!notificationRef.current?.contains(event.target)) setNotifOpen(false);
+    };
+    const closeMenusOnEscape = (event) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeMenusOnOutsideClick);
+    document.addEventListener('keydown', closeMenusOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeMenusOnOutsideClick);
+      document.removeEventListener('keydown', closeMenusOnEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!profileImagePreview) return undefined;
+    return () => URL.revokeObjectURL(profileImagePreview);
+  }, [profileImagePreview]);
+
+  const openProfileEditor = async () => {
+    setAccountOpen(false);
+    setProfileEditorOpen(true);
+    setProfileLoading(true);
+    setProfileError('');
+    setProfileImageFile(null);
+    setProfileImagePreview('');
+    try {
+      let roleProfile = {};
+      if (user?.role === 'ARTISAN') {
+        roleProfile = (await erpApi.getMyArtisanProfile()).data?.data || {};
+      } else if (user?.role === 'SUPPLIER') {
+        roleProfile = (await erpApi.getMySupplierProfile()).data?.data || {};
+      } else if (user?.role === 'CUSTOMER') {
+        roleProfile = (await erpApi.getMyCustomerProfile()).data?.data || {};
+      }
+      setProfileDraft({
+        ...roleProfile,
+        fullName: user?.fullName || roleProfile.fullName || roleProfile.ownerName || '',
+        phone: user?.phone || roleProfile.phone || '',
+        profileImageUrl: user?.profileImageUrl || roleProfile.profileImageUrl || roleProfile.logoUrl || '',
+        category: roleProfile.category || '',
+        skillsText: (roleProfile.skills || []).join(', '),
+        materialCategoriesText: (roleProfile.materialCategories || []).join(', '),
+        clusterInfo: roleProfile.groupName || '',
+        businessAddress: roleProfile.address || '',
+        deliveryAddress: roleProfile.deliveryAddress || '',
+      });
+    } catch (error) {
+      setProfileError(extractApiError(error).message);
+    } finally {
+      setProfileLoading(false);
+    }
+  };
+
+  const handleProfileImageChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setProfileError(t('profile.imageError'));
+      event.target.value = '';
+      return;
+    }
+    setProfileError('');
+    setProfileImageFile(file);
+    setProfileImagePreview(URL.createObjectURL(file));
+  };
+
+  const saveProfile = async (event) => {
+    event.preventDefault();
+    setProfileSaving(true);
+    setProfileError('');
+    try {
+      let imageUrl = profileDraft.profileImageUrl;
+      if (profileImageFile) {
+        const uploadResponse = await erpApi.uploadImage(profileImageFile);
+        imageUrl = uploadResponse.data?.data?.url;
+        if (!imageUrl) throw new Error('The uploaded image did not return a URL.');
+      }
+
+      const payload = {
+        fullName: user?.role === 'SUPPLIER' ? profileDraft.ownerName : profileDraft.fullName,
+        phone: profileDraft.phone,
+        profileImageUrl: imageUrl,
+      };
+      if (user?.role === 'ARTISAN') {
+        Object.assign(payload, {
+          businessName: profileDraft.businessName,
+          category: profileDraft.category,
+          skills: profileDraft.skillsText.split(',').map((skill) => skill.trim()).filter(Boolean),
+          experienceYears: Number(profileDraft.experienceYears),
+          clusterInfo: profileDraft.clusterInfo,
+          address: profileDraft.businessAddress,
+          village: profileDraft.village,
+          district: profileDraft.district,
+          state: profileDraft.state,
+          description: profileDraft.description,
+        });
+      } else if (user?.role === 'SUPPLIER') {
+        Object.assign(payload, {
+          businessName: profileDraft.businessName,
+          ownerName: profileDraft.ownerName,
+          businessAddress: profileDraft.businessAddress,
+          villageOrCity: profileDraft.villageOrCity,
+          district: profileDraft.district,
+          state: profileDraft.state,
+          materialCategories: profileDraft.materialCategoriesText
+            .split(',').map((category) => category.trim()).filter(Boolean),
+          businessDescription: profileDraft.businessDescription,
+          logoUrl: imageUrl,
+        });
+      } else if (user?.role === 'CUSTOMER') {
+        Object.assign(payload, {
+          deliveryAddress: profileDraft.deliveryAddress,
+          city: profileDraft.city,
+          district: profileDraft.district,
+          state: profileDraft.state,
+        });
+      }
+
+      await updateProfile(payload);
+      setProfileEditorOpen(false);
+    } catch (error) {
+      setProfileError(extractApiError(error).message);
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const updateDraft = (field) => (event) => {
+    setProfileDraft((previous) => ({ ...previous, [field]: event.target.value }));
+  };
+
+  const profileField = (field, label, options = {}) => (
+    <label key={field} className="block space-y-1.5">
+      <span className="text-xs font-bold">{label}</span>
+      {options.multiline ? (
+        <textarea
+          value={profileDraft[field] || ''}
+          onChange={updateDraft(field)}
+          rows={options.rows || 3}
+          required={options.required}
+          className="w-full px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#245B45]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#245B45]/30"
+        />
+      ) : (
+        <input
+          type={options.type || 'text'}
+          min={options.min}
+          max={options.max}
+          required={options.required}
+          value={profileDraft[field] ?? ''}
+          onChange={updateDraft(field)}
+          className="w-full px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#245B45]/20 text-sm focus:outline-none focus:ring-2 focus:ring-[#245B45]/30"
+        />
+      )}
+    </label>
+  );
 
   const handleLogout = async () => {
     setAccountOpen(false);
@@ -154,7 +330,7 @@ export function PortalShell({
               <LanguageSwitcher compact />
 
               {/* Notifications */}
-              <div className="relative">
+              <div className="relative" ref={notificationRef}>
                 <button
                   type="button"
                   onClick={() => setNotifOpen((v) => !v)}
@@ -212,7 +388,7 @@ export function PortalShell({
               </div>
 
               {/* Authenticated User Menu & Logout */}
-              <div className="relative">
+              <div className="relative" ref={accountRef}>
                 <button
                   type="button"
                   onClick={() => setAccountOpen((v) => !v)}
@@ -237,6 +413,14 @@ export function PortalShell({
                         {user?.role ? t(`roles.${user.role}`, { defaultValue: user.role }) : ''}
                       </span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={openProfileEditor}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#245B45] hover:bg-[#F8F6F0] font-bold cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      {t('profile.edit')}
+                    </button>
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -282,6 +466,118 @@ export function PortalShell({
               <span>{toast.message}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {profileEditorOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !profileSaving) setProfileEditorOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="profile-editor-title"
+            className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+          >
+            <header className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 py-4 border-b border-[#245B45]/10 bg-white">
+              <div>
+                <h2 id="profile-editor-title" className="text-lg font-extrabold text-[#245B45]">{t('profile.title')}</h2>
+                <p className="mt-0.5 text-xs text-[#252525]/60">{t('profile.emailNote')}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileEditorOpen(false)}
+                aria-label={t('actions.close')}
+                className="p-2 rounded-lg hover:bg-[#F8F6F0] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </header>
+            {profileLoading ? (
+              <p className="p-6 text-sm text-[#252525]/60">{t('profile.loading')}</p>
+            ) : (
+              <form onSubmit={saveProfile} className="p-5 space-y-5">
+                {profileError && <p role="alert" className="p-3 rounded-xl bg-rose-50 text-rose-800 text-sm">{profileError}</p>}
+                <div className="flex items-center gap-4">
+                  <ProfileImage
+                    src={profileImagePreview || profileDraft.profileImageUrl}
+                    role={user?.role}
+                    alt={profileDraft.fullName || t('profile.title')}
+                    className="w-16 h-16 rounded-2xl"
+                  />
+                  <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#245B45]/20 text-xs font-bold text-[#245B45] cursor-pointer hover:bg-[#F8F6F0]">
+                    <Camera className="w-4 h-4" />
+                    {t('profile.changePhoto')}
+                    <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handleProfileImageChange} className="sr-only" />
+                  </label>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {user?.role === 'SUPPLIER'
+                    ? profileField('ownerName', t('profile.ownerName'), { required: true })
+                    : profileField('fullName', t('profile.fullName'), { required: true })}
+                  {profileField('phone', t('profile.phone'), { type: 'tel', required: true })}
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-bold">{t('profile.email')}</span>
+                    <input value={user?.email || ''} readOnly className="w-full px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 text-sm text-stone-500" />
+                  </label>
+                  {user?.role === 'ARTISAN' && (
+                    <>
+                      {profileField('businessName', t('profile.businessName'))}
+                      {profileField('category', t('profile.category'), { required: true })}
+                      {profileField('experienceYears', t('profile.experienceYears'), { type: 'number', min: 0, max: 80 })}
+                      {profileField('skillsText', t('profile.skills'))}
+                      {profileField('clusterInfo', t('profile.clusterInfo'))}
+                      {profileField('businessAddress', t('profile.address'), { required: true })}
+                      {profileField('village', t('profile.village'), { required: true })}
+                      {profileField('district', t('profile.district'), { required: true })}
+                      {profileField('state', t('profile.state'), { required: true })}
+                      {profileField('description', t('profile.description'), { multiline: true })}
+                    </>
+                  )}
+                  {user?.role === 'SUPPLIER' && (
+                    <>
+                      {profileField('businessName', t('profile.businessName'), { required: true })}
+                      {profileField('businessAddress', t('profile.address'), { required: true })}
+                      {profileField('villageOrCity', t('profile.city'), { required: true })}
+                      {profileField('district', t('profile.district'), { required: true })}
+                      {profileField('state', t('profile.state'), { required: true })}
+                      {profileField('materialCategoriesText', t('profile.materialCategories'), { required: true })}
+                      {profileField('businessDescription', t('profile.description'), { multiline: true, required: true })}
+                    </>
+                  )}
+                  {user?.role === 'CUSTOMER' && (
+                    <>
+                      {profileField('deliveryAddress', t('profile.deliveryAddress'), { multiline: true, required: true })}
+                      {profileField('city', t('profile.city'), { required: true })}
+                      {profileField('district', t('profile.district'), { required: true })}
+                      {profileField('state', t('profile.state'), { required: true })}
+                    </>
+                  )}
+                </div>
+                <div className="flex justify-end gap-2 border-t border-[#245B45]/10 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setProfileEditorOpen(false)}
+                    disabled={profileSaving}
+                    className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-sm font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    {t('actions.cancel')}
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={profileSaving}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#245B45] text-white text-sm font-bold cursor-pointer disabled:opacity-50"
+                  >
+                    <Save className="w-4 h-4" />
+                    {profileSaving ? t('profile.saving') : t('actions.save')}
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
         </div>
       )}
     </div>

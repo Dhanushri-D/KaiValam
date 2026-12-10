@@ -4,6 +4,8 @@ import com.kaivalam.backend.artisan.model.ArtisanProfile;
 import com.kaivalam.backend.attendance.model.AttendanceRecord;
 import com.kaivalam.backend.attendance.repository.AttendanceRecordRepository;
 import com.kaivalam.backend.customer.model.CustomerProfile;
+import com.kaivalam.backend.marketplace.model.CustomOrderRequest;
+import com.kaivalam.backend.marketplace.repository.CustomOrderRequestRepository;
 import com.kaivalam.backend.inventory.model.Material;
 import com.kaivalam.backend.notification.model.AppNotification;
 import com.kaivalam.backend.notification.repository.NotificationRepository;
@@ -12,11 +14,15 @@ import com.kaivalam.backend.order.model.OrderItem;
 import com.kaivalam.backend.order.repository.OrderItemRepository;
 import com.kaivalam.backend.order.repository.OrderRepository;
 import com.kaivalam.backend.payment.model.ArtisanPayment;
+import com.kaivalam.backend.payment.model.PaymentRecord;
 import com.kaivalam.backend.payment.repository.ArtisanPaymentRepository;
+import com.kaivalam.backend.payment.repository.PaymentRecordRepository;
+import com.kaivalam.backend.procurement.model.BulkProcurementGroup;
 import com.kaivalam.backend.procurement.model.GoodsReceipt;
 import com.kaivalam.backend.procurement.model.PurchaseOrder;
 import com.kaivalam.backend.procurement.model.PurchaseRequest;
 import com.kaivalam.backend.procurement.repository.GoodsReceiptRepository;
+import com.kaivalam.backend.procurement.repository.BulkProcurementGroupRepository;
 import com.kaivalam.backend.procurement.repository.PurchaseOrderRepository;
 import com.kaivalam.backend.procurement.repository.PurchaseRequestRepository;
 import com.kaivalam.backend.product.model.Product;
@@ -61,6 +67,9 @@ public class DemoOrderSeeder {
     private final AttendanceRecordRepository attendanceRecordRepository;
     private final ReviewRepository reviewRepository;
     private final NotificationRepository notificationRepository;
+    private final CustomOrderRequestRepository customOrderRequestRepository;
+    private final BulkProcurementGroupRepository bulkProcurementGroupRepository;
+    private final PaymentRecordRepository paymentRecordRepository;
 
     public void seed(
             DemoUserSeeder.SeededUsersContext users,
@@ -70,16 +79,25 @@ public class DemoOrderSeeder {
         ArtisanProfile art1 = users.artisansByCode().get("ART-DEMO-001");
         ArtisanProfile art2 = users.artisansByCode().get("ART-DEMO-002");
         ArtisanProfile art3 = users.artisansByCode().get("ART-DEMO-003");
+        ArtisanProfile art4 = users.artisansByCode().get("ART-DEMO-004");
+        ArtisanProfile art5 = users.artisansByCode().get("ART-DEMO-005");
         CustomerProfile cust1 = users.customersByCode().get("CUST-DEMO-001");
         CustomerProfile cust2 = users.customersByCode().get("CUST-DEMO-002");
+        CustomerProfile cust3 = users.customersByCode().get("CUST-DEMO-003");
+        CustomerProfile cust4 = users.customersByCode().get("CUST-DEMO-004");
+        CustomerProfile cust5 = users.customersByCode().get("CUST-DEMO-005");
         SupplierProfile sup1 = users.suppliersByCode().get("SUP-DEMO-001");
         SupplierProfile sup2 = users.suppliersByCode().get("SUP-DEMO-002");
+        SupplierProfile sup3 = users.suppliersByCode().get("SUP-DEMO-003");
+        SupplierProfile sup4 = users.suppliersByCode().get("SUP-DEMO-004");
+        SupplierProfile sup5 = users.suppliersByCode().get("SUP-DEMO-005");
 
         Product bangles = products.get("PRD-SEED-001");
         Product aari = products.get("PRD-SEED-002");
         Product crochet = products.get("PRD-SEED-003");
         Product jewellery = products.get("PRD-SEED-006");
         Product basket = products.get("PRD-SEED-007");
+        Product pottery = products.get("PRD-SEED-008");
 
         // 1. Orders & OrderItems
         Order ord1 = ensureOrder(
@@ -91,12 +109,21 @@ public class DemoOrderSeeder {
         Order ord3 = ensureOrder(
                 "ORD-SEED-003", cust1, art2, basket, "Natural Smoked Cane", 10, "NEW", "PENDING", 0
         );
+        Order ord4 = ensureOrder(
+                "ORD-SEED-004", cust3, art4, pottery, "Terracotta Red & White", 8, "IN_PRODUCTION", "PAID", 3
+        );
+        Order ord5 = ensureOrder(
+                "ORD-SEED-005", cust4, art5, crochet, "Sage & Cream", 6, "NEW", "PENDING", 1
+        );
 
         // 2. MRP Purchase Requests
         Material silkMat = materials.get("MAT-SEED-001");
         Material zariMat = materials.get("MAT-SEED-005");
         ensurePurchaseRequest("PR-SEED-001", ord1, bangles, 20, silkMat, 10.0, "PO_CREATED", users.adminUser().getId());
         ensurePurchaseRequest("PR-SEED-002", ord2, aari, 12, zariMat, 7.2, "SHORTAGE_DETECTED", users.adminUser().getId());
+        ensurePurchaseRequest("PR-SEED-003", ord3, basket, 10, materials.get("MAT-SEED-007"), 10.0, "SHORTAGE_DETECTED", users.adminUser().getId());
+        ensurePurchaseRequest("PR-SEED-004", ord4, pottery, 8, materials.get("MAT-SEED-006"), 4.0, "PO_CREATED", users.adminUser().getId());
+        ensurePurchaseRequest("PR-SEED-005", ord5, crochet, 6, materials.get("MAT-SEED-004"), 12.0, "SHORTAGE_DETECTED", users.adminUser().getId());
 
         // 3. Purchase Orders & Goods Receipt
         PurchaseOrder po1 = purchaseOrderRepository.findByPoCode("PO-SEED-001")
@@ -124,28 +151,39 @@ public class DemoOrderSeeder {
                         .createdByUserId(users.adminUser().getId())
                         .build()));
 
-        if (purchaseOrderRepository.findByPoCode("PO-SEED-002").isEmpty()) {
-            purchaseOrderRepository.save(PurchaseOrder.builder()
-                    .poCode("PO-SEED-002")
-                    .materialId(zariMat.getId())
-                    .materialCode(zariMat.getMaterialCode())
-                    .materialNameSnapshot(zariMat.getName())
-                    .unit(zariMat.getUnit())
-                    .supplierSourceType("REGISTERED")
-                    .supplierProfileId(sup2.getId())
-                    .supplierNameSnapshot(sup2.getBusinessName())
-                    .supplierContactSnapshot(sup2.getPhone())
-                    .orderedQty(15)
-                    .unitPrice(new BigDecimal("162.00"))
-                    .deliveryCharge(new BigDecimal("30.00"))
-                    .totalCost(new BigDecimal("2460.00"))
-                    .orderDate(LocalDate.now().minusDays(1))
-                    .expectedDate(LocalDate.now().plusDays(2))
-                    .status("ORDERED")
-                    .paymentStatus("PENDING")
-                    .createdByUserId(users.adminUser().getId())
-                    .build());
-        }
+        purchaseOrderRepository.findByPoCode("PO-SEED-002")
+                .orElseGet(() -> purchaseOrderRepository.save(PurchaseOrder.builder()
+                        .poCode("PO-SEED-002")
+                        .materialId(zariMat.getId())
+                        .materialCode(zariMat.getMaterialCode())
+                        .materialNameSnapshot(zariMat.getName())
+                        .unit(zariMat.getUnit())
+                        .supplierSourceType("REGISTERED")
+                        .supplierProfileId(sup2.getId())
+                        .supplierNameSnapshot(sup2.getBusinessName())
+                        .supplierContactSnapshot(sup2.getPhone())
+                        .orderedQty(15)
+                        .unitPrice(new BigDecimal("162.00"))
+                        .deliveryCharge(new BigDecimal("30.00"))
+                        .totalCost(new BigDecimal("2460.00"))
+                        .orderDate(LocalDate.now().minusDays(1))
+                        .expectedDate(LocalDate.now().plusDays(2))
+                        .status("ORDERED")
+                        .paymentStatus("PENDING")
+                        .createdByUserId(users.adminUser().getId())
+                        .build()));
+        PurchaseOrder po3 = ensurePurchaseOrder(
+                "PO-SEED-003", materials.get("MAT-SEED-003"), sup2, 18, users.adminUser().getId()
+        );
+        PurchaseOrder po4 = ensurePurchaseOrder(
+                "PO-SEED-004", materials.get("MAT-SEED-004"), sup1, 20, users.adminUser().getId()
+        );
+        PurchaseOrder po5 = ensurePurchaseOrder(
+                "PO-SEED-005", materials.get("MAT-SEED-006"), sup3, 12, users.adminUser().getId()
+        );
+        PurchaseOrder po6 = ensurePurchaseOrder(
+                "PO-SEED-006", materials.get("MAT-SEED-007"), sup4, 30, users.adminUser().getId()
+        );
 
         if (goodsReceiptRepository.findByIdempotencyKey("seed-grn-001").isEmpty()) {
             goodsReceiptRepository.save(GoodsReceipt.builder()
@@ -164,6 +202,10 @@ public class DemoOrderSeeder {
                     .receivedAt(Instant.now().minus(5, ChronoUnit.DAYS))
                     .build());
         }
+        ensureGoodsReceipt("GRN-SEED-003", "seed-grn-003", po3, materials.get("MAT-SEED-003"), users.adminUser().getId());
+        ensureGoodsReceipt("GRN-SEED-004", "seed-grn-004", po4, materials.get("MAT-SEED-004"), users.adminUser().getId());
+        ensureGoodsReceipt("GRN-SEED-005", "seed-grn-005", po5, materials.get("MAT-SEED-006"), users.adminUser().getId());
+        ensureGoodsReceipt("GRN-SEED-006", "seed-grn-006", po6, materials.get("MAT-SEED-007"), users.adminUser().getId());
 
         // 4. Production Plans, Tasks, Updates
         ProductionPlan batch1 = productionPlanRepository.findByBatchCode("BATCH-SEED-001")
@@ -207,6 +249,9 @@ public class DemoOrderSeeder {
                         .assignedArtisanIds(List.of(art3.getId()))
                         .status("IN_PROGRESS")
                         .build()));
+        ProductionPlan batch3 = ensureProductionPlan("BATCH-SEED-003", ord3, basket, art2, 10);
+        ProductionPlan batch4 = ensureProductionPlan("BATCH-SEED-004", ord4, pottery, art4, 8);
+        ProductionPlan batch5 = ensureProductionPlan("BATCH-SEED-005", ord5, crochet, art5, 6);
 
         ProductionTask task1 = ensureTask(
                 "TASK-SEED-001", batch1, ord1, art1, bangles,
@@ -223,18 +268,34 @@ public class DemoOrderSeeder {
                 10, 10, 10, 0, new BigDecimal("160.00"),
                 LocalDate.now().plusDays(2), LocalDate.now(), "SUBMITTED_FOR_QC"
         );
+        ProductionTask task4 = ensureTask(
+                "TASK-SEED-004", batch3, ord3, art2, basket,
+                10, 7, 6, 1, new BigDecimal("125.00"),
+                LocalDate.now().plusDays(3), null, "IN_PROGRESS"
+        );
+        ProductionTask task5 = ensureTask(
+                "TASK-SEED-005", batch4, ord4, art4, pottery,
+                8, 8, 7, 1, new BigDecimal("90.00"),
+                LocalDate.now().plusDays(2), LocalDate.now(), "SUBMITTED_FOR_QC"
+        );
+        ProductionTask task6 = ensureTask(
+                "TASK-SEED-006", batch5, ord5, art5, crochet,
+                6, 4, 3, 1, new BigDecimal("160.00"),
+                LocalDate.now().plusDays(4), null, "IN_PROGRESS"
+        );
 
-        if (productionUpdateRepository.findAll().stream().noneMatch(u -> task2.getId().equals(u.getProductionTaskId()))) {
-            productionUpdateRepository.save(ProductionUpdate.builder()
-                    .productionPlanId(batch2.getId())
-                    .productionTaskId(task2.getId())
-                    .updatedByUserId(art3.getUserId())
-                    .stageName("Zari & Bead Stitching")
-                    .completedQtyDelta(8)
-                    .statusSnapshot("IN_PROGRESS")
-                    .notes("8 bridal Aari sleeve motifs completed and aligned for pearl finishing")
-                    .build());
-        }
+        ensureProductionUpdate(batch2, task2, art3, "Zari & Bead Stitching", 8,
+                "IN_PROGRESS", "8 bridal Aari sleeve motifs completed and aligned for pearl finishing");
+        ensureProductionUpdate(batch1, task1, art1, "Kundan Setting", 20,
+                "QC_APPROVED", "Bangle wrapping and stone setting completed for cluster quality inspection");
+        ensureProductionUpdate(batch2, task3, art2, "Panel Joining", 10,
+                "SUBMITTED_FOR_QC", "Crochet tote panels joined and seams submitted for review");
+        ensureProductionUpdate(batch3, task4, art2, "Rim Binding", 7,
+                "IN_PROGRESS", "Seven bamboo baskets have completed rim binding");
+        ensureProductionUpdate(batch4, task5, art4, "Mineral Painting", 8,
+                "SUBMITTED_FOR_QC", "Terracotta pieces painted and ready for final inspection");
+        ensureProductionUpdate(batch5, task6, art5, "Motif Crocheting", 4,
+                "IN_PROGRESS", "Four crochet panels completed in sage and cream yarn");
 
         // 5. Quality Inspections (strictly obeying passed + rejected <= submitted) & Rework Task
         QualityInspection qc1 = ensureInspection(
@@ -281,6 +342,38 @@ public class DemoOrderSeeder {
                 List.of("/images/craft-aari-embroidery.jpg"),
                 LocalDate.now(), null, "PENDING_INSPECTION"
         );
+        QualityInspection qc4 = ensureInspection(
+                "QC-SEED-004", batch3, task4, ord3, basket, art2, users.adminUser().getId(),
+                7, 7, 6, 1, "Edge Binding",
+                "Six baskets passed; one basket requires a tighter rim binding",
+                List.of("/images/craft-decor-baskets.jpg"),
+                LocalDate.now().minusDays(1), LocalDate.now(), "PASSED_PARTIAL"
+        );
+        QualityInspection qc5 = ensureInspection(
+                "QC-SEED-005", batch4, task5, ord4, pottery, art4, users.adminUser().getId(),
+                8, 8, 7, 1, "Paint Finish",
+                "One diya requires a second protective coat before dispatch",
+                List.of("/images/craft-bangles-pottery.jpg"),
+                LocalDate.now(), LocalDate.now(), "PASSED_PARTIAL"
+        );
+        QualityInspection qc6 = ensureInspection(
+                "QC-SEED-006", batch5, task6, ord5, crochet, art5, users.adminUser().getId(),
+                4, 4, 3, 1, "Seam Tension",
+                "One tote seam needs reinforcement; remaining panels passed inspection",
+                List.of("/images/craft-crochet-wool.jpg"),
+                LocalDate.now(), LocalDate.now(), "PASSED_PARTIAL"
+        );
+        QualityInspection qc7 = ensureInspection(
+                "QC-SEED-007", batch5, task6, ord5, crochet, art5, null,
+                2, 2, 1, 1, "Strap Reinforcement",
+                "One sample strap requires an additional reinforcement stitch",
+                List.of("/images/craft-crochet-wool.jpg"),
+                LocalDate.now(), LocalDate.now(), "PASSED_PARTIAL"
+        );
+        ensureReworkTask("RWK-SEED-002", batch4, task5, qc5, art4, pottery, 1, "Paint Finish");
+        ensureReworkTask("RWK-SEED-003", batch5, task6, qc6, art5, crochet, 1, "Seam Tension");
+        ensureReworkTask("RWK-SEED-004", batch5, task6, qc7, art5, crochet, 1, "Sample Check");
+        ensureReworkTask("RWK-SEED-005", batch3, task4, qc4, art2, basket, 1, "Edge Binding");
 
         // 6. Artisan Payments (PAID, APPROVED, PENDING - strictly for accepted qty, no duplicates)
         ensurePayment("PAY-SEED-001", art1, batch1, qc1, "PIECE_RATE",
@@ -314,56 +407,45 @@ public class DemoOrderSeeder {
                     .idempotencyKey("seed-pay-003")
                     .build());
         }
+        ensurePayment("PAY-SEED-004", art4, batch4, qc5, "PIECE_RATE",
+                "Accepted 7 painted terracotta pieces; one item excluded for finish rework",
+                7, 1, new BigDecimal("90.00"), new BigDecimal("630.00"), BigDecimal.ZERO,
+                "PENDING", "seed-pay-004");
+        ensurePayment("PAY-SEED-005", art5, batch5, qc6, "PIECE_RATE",
+                "Accepted 3 crochet tote panels; one seam returned for reinforcement",
+                3, 1, new BigDecimal("160.00"), new BigDecimal("480.00"), BigDecimal.ZERO,
+                "APPROVED", "seed-pay-005");
 
         // 7. Attendance Records
         ensureAttendance(art1, LocalDate.now(), "PRESENT");
         ensureAttendance(art2, LocalDate.now(), "PRESENT");
         ensureAttendance(art3, LocalDate.now(), "HALF_DAY");
         ensureAttendance(art1, LocalDate.now().minusDays(1), "PRESENT");
+        ensureAttendance(art4, LocalDate.now(), "PRESENT");
 
         // 8. Product Reviews
         ensureReview(bangles, art1, cust1, 5, "Vibrant peacock silk sheen and comfortable sizing for festive wear.");
         ensureReview(aari, art3, cust2, 5, "Exquisite Aari needlework on pure silk cloth; delivered well ahead of the wedding date.");
         ensureReview(jewellery, art1, cust1, 5, "Featherlight terracotta lotus necklace with authentic Kemp detailing.");
         ensureReview(basket, art2, cust2, 4, "Sturdy Pollachi bamboo weave that looks timeless on our dining table.");
+        ensureReview(pottery, art4, cust3, 5, "Beautifully finished terracotta diyas, packed safely and delivered on time.");
 
-        // 9. Role-targeted Notifications (seed only if empty)
-        if (notificationRepository.count() == 0) {
-            notificationRepository.saveAll(List.of(
-                    AppNotification.builder()
-                            .recipientUserId(users.adminUser().getId())
-                            .targetRole("ADMIN")
-                            .title("Low Stock & MRP Alert")
-                            .message("Golden Zari & Embroidery Material Kit (14 spools) approaching reorder threshold.")
-                            .targetRoute("/admin")
-                            .read(false)
-                            .build(),
-                    AppNotification.builder()
-                            .recipientUserId(art1.getUserId())
-                            .targetRole("ARTISAN")
-                            .title("Rework Task Assigned (RWK-SEED-001)")
-                            .message("2 bangle pairs flagged for stone alignment adjustment in Batch BATCH-SEED-001.")
-                            .targetRoute("/artisan")
-                            .read(false)
-                            .build(),
-                    AppNotification.builder()
-                            .recipientUserId(sup2.getUserId())
-                            .targetRole("SUPPLIER")
-                            .title("New Cluster Purchase Order PO-SEED-002")
-                            .message("Ordered 15 spools of Golden Zari & Embroidery Material Kit for Tiruppur Aari batch.")
-                            .targetRoute("/supplier")
-                            .read(false)
-                            .build(),
-                    AppNotification.builder()
-                            .recipientUserId(cust1.getUserId())
-                            .targetRole("CUSTOMER")
-                            .title("Order ORD-SEED-001 Delivered")
-                            .message("Your Royal Peacock Silk Thread Bangle Set has been delivered. Share a review!")
-                            .targetRoute("/marketplace")
-                            .read(false)
-                            .build()
-            ));
-        }
+        // 9. Role-targeted Notifications
+        ensureNotification(users.adminUser().getId(), "ADMIN", "Low Stock & MRP Alert",
+                "Golden Zari & Embroidery Material Kit is approaching its reorder threshold.", "/admin");
+        ensureNotification(art1.getUserId(), "ARTISAN", "Rework Task Assigned (RWK-SEED-001)",
+                "Two bangle pairs need a stone alignment adjustment in Batch BATCH-SEED-001.", "/artisan");
+        ensureNotification(sup2.getUserId(), "SUPPLIER", "New Cluster Purchase Order PO-SEED-002",
+                "The cluster ordered golden zari for a Tiruppur Aari batch.", "/supplier");
+        ensureNotification(cust1.getUserId(), "CUSTOMER", "Order ORD-SEED-001 Delivered",
+                "Your silk thread bangle set has been delivered. Share a review!", "/marketplace");
+        ensureNotification(cust3.getUserId(), "CUSTOMER", "Custom request quote ready",
+                "A craft studio has responded to your custom decor request.", "/marketplace");
+
+        seedCustomOrderRequests(art1, art2, art3, art4, art5, cust1, cust2, cust3, cust4, cust5,
+                bangles, aari, crochet, basket, pottery);
+        seedBulkProcurementGroups(materials, sup1, sup2, sup5, art1, art2, art3, art4, art5);
+        seedPaymentRecords(users, art1, art2, art3, art4, art5, batch1, batch2, batch3, batch4, batch5);
     }
 
     private Order ensureOrder(
@@ -419,6 +501,318 @@ public class DemoOrderSeeder {
                     .build());
             return saved;
         });
+    }
+
+    private PurchaseOrder ensurePurchaseOrder(
+            String code,
+            Material material,
+            SupplierProfile supplier,
+            double quantity,
+            String adminUserId
+    ) {
+        return purchaseOrderRepository.findByPoCode(code).orElseGet(() -> {
+            BigDecimal unitPrice = material.getAvgPurchasePrice();
+            return purchaseOrderRepository.save(PurchaseOrder.builder()
+                    .poCode(code)
+                    .materialId(material.getId())
+                    .materialCode(material.getMaterialCode())
+                    .materialNameSnapshot(material.getName())
+                    .unit(material.getUnit())
+                    .supplierSourceType("REGISTERED")
+                    .supplierProfileId(supplier.getId())
+                    .supplierNameSnapshot(supplier.getBusinessName())
+                    .supplierContactSnapshot(supplier.getPhone())
+                    .orderedQty(quantity)
+                    .receivedQty(quantity)
+                    .acceptedQty(quantity)
+                    .unitPrice(unitPrice)
+                    .totalCost(unitPrice.multiply(BigDecimal.valueOf((long) quantity)))
+                    .orderDate(LocalDate.now().minusDays(3))
+                    .expectedDate(LocalDate.now().minusDays(1))
+                    .status("RECEIVED")
+                    .paymentStatus("PAID")
+                    .createdByUserId(adminUserId)
+                    .notes("Seeded demo purchase for local cluster inventory")
+                    .build());
+        });
+    }
+
+    private void ensureGoodsReceipt(
+            String grnCode,
+            String idempotencyKey,
+            PurchaseOrder purchaseOrder,
+            Material material,
+            String adminUserId
+    ) {
+        if (goodsReceiptRepository.findByIdempotencyKey(idempotencyKey).isEmpty()) {
+            goodsReceiptRepository.save(GoodsReceipt.builder()
+                    .grnCode(grnCode)
+                    .purchaseOrderId(purchaseOrder.getId())
+                    .poCode(purchaseOrder.getPoCode())
+                    .materialId(material.getId())
+                    .receivedQty(purchaseOrder.getOrderedQty())
+                    .acceptedQty(purchaseOrder.getAcceptedQty())
+                    .rejectedQty(purchaseOrder.getRejectedQty())
+                    .actualUnitPrice(purchaseOrder.getUnitPrice())
+                    .invoiceRef("INV-" + grnCode)
+                    .notes("Demo goods receipt verified against the purchase order")
+                    .verifiedByUserId(adminUserId)
+                    .idempotencyKey(idempotencyKey)
+                    .receivedAt(Instant.now().minus(2, ChronoUnit.DAYS))
+                    .build());
+        }
+    }
+
+    private ProductionPlan ensureProductionPlan(
+            String code,
+            Order order,
+            Product product,
+            ArtisanProfile artisan,
+            int quantity
+    ) {
+        return productionPlanRepository.findByBatchCode(code).orElseGet(() ->
+                productionPlanRepository.save(ProductionPlan.builder()
+                        .batchCode(code)
+                        .orderId(order.getId())
+                        .orderCode(order.getOrderCode())
+                        .productId(product.getId())
+                        .productNameSnapshot(product.getName())
+                        .requiredQty(quantity)
+                        .startDate(LocalDate.now().minusDays(1))
+                        .targetDate(LocalDate.now().plusDays(5))
+                        .materialsReserved(true)
+                        .priority("NORMAL")
+                        .stages(product.getWorkflowStages())
+                        .assignedArtisanIds(List.of(artisan.getId()))
+                        .status("IN_PROGRESS")
+                        .build()));
+    }
+
+    private void ensureProductionUpdate(
+            ProductionPlan batch,
+            ProductionTask task,
+            ArtisanProfile artisan,
+            String stage,
+            int quantity,
+            String status,
+            String notes
+    ) {
+        boolean exists = productionUpdateRepository.findAll().stream()
+                .anyMatch(update -> task.getId().equals(update.getProductionTaskId()));
+        if (!exists) {
+            productionUpdateRepository.save(ProductionUpdate.builder()
+                    .productionPlanId(batch.getId())
+                    .productionTaskId(task.getId())
+                    .updatedByUserId(artisan.getUserId())
+                    .stageName(stage)
+                    .completedQtyDelta(quantity)
+                    .statusSnapshot(status)
+                    .notes(notes)
+                    .build());
+        }
+    }
+
+    private void ensureReworkTask(
+            String code,
+            ProductionPlan batch,
+            ProductionTask task,
+            QualityInspection inspection,
+            ArtisanProfile artisan,
+            Product product,
+            int quantity,
+            String defect
+    ) {
+        if (reworkTaskRepository.findBySourceInspectionId(inspection.getId()).isEmpty()) {
+            reworkTaskRepository.save(ReworkTask.builder()
+                    .reworkCode(code)
+                    .productionPlanId(batch.getId())
+                    .batchCode(batch.getBatchCode())
+                    .productionTaskId(task.getId())
+                    .sourceInspectionId(inspection.getId())
+                    .artisanProfileId(artisan.getId())
+                    .artisanNameSnapshot(artisan.getFullName())
+                    .productNameSnapshot(product.getName())
+                    .rejectedQty(quantity)
+                    .defectCategory(defect)
+                    .defectDescription("A sample did not meet the final finishing standard.")
+                    .inspectorRemarks("Complete the correction and submit the item for another inspection.")
+                    .reworkAttempt(1)
+                    .dueDate(LocalDate.now().plusDays(3))
+                    .status("OPEN")
+                    .build());
+        }
+    }
+
+    private void ensureNotification(
+            String userId,
+            String role,
+            String title,
+            String message,
+            String route
+    ) {
+        boolean exists = notificationRepository.findAll().stream()
+                .anyMatch(notification -> title.equals(notification.getTitle())
+                        && userId.equals(notification.getRecipientUserId()));
+        if (!exists) {
+            notificationRepository.save(AppNotification.builder()
+                    .recipientUserId(userId)
+                    .targetRole(role)
+                    .title(title)
+                    .message(message)
+                    .targetRoute(route)
+                    .read(false)
+                    .build());
+        }
+    }
+
+    private void seedCustomOrderRequests(
+            ArtisanProfile art1,
+            ArtisanProfile art2,
+            ArtisanProfile art3,
+            ArtisanProfile art4,
+            ArtisanProfile art5,
+            CustomerProfile cust1,
+            CustomerProfile cust2,
+            CustomerProfile cust3,
+            CustomerProfile cust4,
+            CustomerProfile cust5,
+            Product bangles,
+            Product aari,
+            Product crochet,
+            Product basket,
+            Product pottery
+    ) {
+        List<CustomOrderRequest> requests = List.of(
+                customRequest("COR-SEED-001", cust1, art1, bangles, "Create a teal and gold set sized for a family celebration.", "INR 1,000-1,500", "/images/craft-bangles-pottery.jpg"),
+                customRequest("COR-SEED-002", cust2, art3, aari, "Add a small floral Aari motif to a maroon blouse piece.", "INR 2,000-3,000", "/images/craft-aari-embroidery.jpg"),
+                customRequest("COR-SEED-003", cust3, art5, crochet, "Make a medium crochet tote in sage green with a secure lining.", "INR 1,000-1,500", "/images/craft-crochet-wool.jpg"),
+                customRequest("COR-SEED-004", cust4, art2, basket, "Prepare a pair of natural bamboo baskets for pantry storage.", "INR 800-1,200", "/images/craft-decor-baskets.jpg"),
+                customRequest("COR-SEED-005", cust5, art4, pottery, "Paint a set of terracotta diyas in a traditional kolam pattern.", "INR 500-900", "/images/craft-bangles-pottery.jpg")
+        );
+        for (CustomOrderRequest request : requests) {
+            boolean exists = customOrderRequestRepository.findAll().stream()
+                    .anyMatch(saved -> request.getRequestCode().equals(saved.getRequestCode()));
+            if (!exists) customOrderRequestRepository.save(request);
+        }
+    }
+
+    private CustomOrderRequest customRequest(
+            String code,
+            CustomerProfile customer,
+            ArtisanProfile artisan,
+            Product product,
+            String requirements,
+            String budget,
+            String imageUrl
+    ) {
+        return CustomOrderRequest.builder()
+                .requestCode(code)
+                .customerUserId(customer.getUserId())
+                .customerName(customer.getFullName().replace(" [Demo Account]", ""))
+                .customerContact(customer.getPhone())
+                .artisanProfileId(artisan.getId())
+                .artisanNameSnapshot(artisan.getFullName())
+                .productId(product.getId())
+                .productName(product.getName())
+                .requirements(requirements)
+                .budgetHint(budget)
+                .referenceImageUrl(imageUrl)
+                .status("PENDING_QUOTE")
+                .build();
+    }
+
+    private void seedBulkProcurementGroups(
+            Map<String, Material> materials,
+            SupplierProfile sup1,
+            SupplierProfile sup2,
+            SupplierProfile sup5,
+            ArtisanProfile art1,
+            ArtisanProfile art2,
+            ArtisanProfile art3,
+            ArtisanProfile art4,
+            ArtisanProfile art5
+    ) {
+        List<BulkProcurementGroup> groups = List.of(
+                bulkGroup("BULK-SEED-001", materials.get("MAT-SEED-001"), sup1, art1, art2),
+                bulkGroup("BULK-SEED-002", materials.get("MAT-SEED-002"), sup2, art2, art3),
+                bulkGroup("BULK-SEED-003", materials.get("MAT-SEED-003"), sup2, art1, art4),
+                bulkGroup("BULK-SEED-004", materials.get("MAT-SEED-004"), sup1, art3, art5),
+                bulkGroup("BULK-SEED-005", materials.get("MAT-SEED-005"), sup5, art4, art5)
+        );
+        for (BulkProcurementGroup group : groups) {
+            boolean exists = bulkProcurementGroupRepository.findAll().stream()
+                    .anyMatch(saved -> group.getGroupCode().equals(saved.getGroupCode()));
+            if (!exists) bulkProcurementGroupRepository.save(group);
+        }
+    }
+
+    private BulkProcurementGroup bulkGroup(
+            String code,
+            Material material,
+            SupplierProfile supplier,
+            ArtisanProfile artisan1,
+            ArtisanProfile artisan2
+    ) {
+        BigDecimal unitPrice = material.getAvgPurchasePrice();
+        return BulkProcurementGroup.builder()
+                .groupCode(code)
+                .title("Shared purchase: " + material.getName())
+                .materialId(material.getId())
+                .materialName(material.getName())
+                .unit(material.getUnit())
+                .individualUnitPrice(unitPrice)
+                .bulkUnitPrice(unitPrice.multiply(new BigDecimal("0.90")).setScale(2, java.math.RoundingMode.HALF_UP))
+                .selectedSupplierId(supplier.getId())
+                .selectedSupplierName(supplier.getBusinessName())
+                .status("OPEN_FOR_CONFIRMATION")
+                .participants(List.of(
+                        BulkProcurementGroup.BulkParticipant.builder()
+                                .artisanProfileId(artisan1.getId())
+                                .artisanName(artisan1.getFullName())
+                                .qty(10)
+                                .confirmed(true)
+                                .build(),
+                        BulkProcurementGroup.BulkParticipant.builder()
+                                .artisanProfileId(artisan2.getId())
+                                .artisanName(artisan2.getFullName())
+                                .qty(8)
+                                .confirmed(false)
+                                .build()
+                ))
+                .build();
+    }
+
+    private void seedPaymentRecords(
+            DemoUserSeeder.SeededUsersContext users,
+            ArtisanProfile art1,
+            ArtisanProfile art2,
+            ArtisanProfile art3,
+            ArtisanProfile art4,
+            ArtisanProfile art5,
+            ProductionPlan batch1,
+            ProductionPlan batch2,
+            ProductionPlan batch3,
+            ProductionPlan batch4,
+            ProductionPlan batch5
+    ) {
+        List<ArtisanProfile> artisans = List.of(art1, art2, art3, art4, art5);
+        List<ProductionPlan> batches = List.of(batch1, batch2, batch3, batch4, batch5);
+        for (int i = 0; i < artisans.size(); i++) {
+            String key = "seed-ledger-" + (i + 1);
+            if (paymentRecordRepository.findByIdempotencyKey(key).isEmpty()) {
+                paymentRecordRepository.save(PaymentRecord.builder()
+                        .referenceCode("LEDGER-SEED-" + String.format("%03d", i + 1))
+                        .category("ARTISAN_PAYOUT")
+                        .targetEntityId(artisans.get(i).getId())
+                        .amount(new BigDecimal("450.00").multiply(BigDecimal.valueOf(i + 1)))
+                        .mode("BANK_TRANSFER")
+                        .status(i == 0 ? "PAID" : "RECORDED")
+                        .notes("Development sample payout for " + batches.get(i).getBatchCode())
+                        .recordedByUserId(users.adminUser().getId())
+                        .idempotencyKey(key)
+                        .build());
+            }
+        }
     }
 
     private void ensurePurchaseRequest(

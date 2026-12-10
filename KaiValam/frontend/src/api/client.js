@@ -4,6 +4,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080
 
 let inMemoryAccessToken = null;
 let onSessionExpiredCallback = null;
+let csrfToken = null;
 
 export function setAccessToken(token) {
   inMemoryAccessToken = token || null;
@@ -33,9 +34,10 @@ export const apiClient = axios.create({
 });
 
 export async function ensureCsrfCookie() {
-  if (!getCookie('XSRF-TOKEN')) {
+  if (!csrfToken && !getCookie('XSRF-TOKEN')) {
     try {
-      await apiClient.get('/auth/csrf');
+      const response = await apiClient.get('/auth/csrf');
+      csrfToken = response.data?.data?.token || null;
     } catch {
       // Ignore if backend is temporarily unreachable
     }
@@ -48,7 +50,7 @@ apiClient.interceptors.request.use((config) => {
   }
   const url = config.url || '';
   if (url.includes('/auth/refresh') || url.includes('/auth/logout')) {
-    const xsrf = getCookie('XSRF-TOKEN');
+    const xsrf = csrfToken || getCookie('XSRF-TOKEN');
     if (xsrf) {
       config.headers['X-XSRF-TOKEN'] = xsrf;
     }

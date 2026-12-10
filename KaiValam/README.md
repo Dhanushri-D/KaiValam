@@ -118,8 +118,20 @@ npm run dev
 
 ## 5. Production Deployment Checklist
 
-1. Activate Spring Boot `prod` profile (`SPRING_PROFILES_ACTIVE=prod`), which sets `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAME_SITE=Strict`, disables stack traces in error responses, and disables Swagger UI unless explicitly enabled.
+1. Activate Spring Boot `prod` profile (`SPRING_PROFILES_ACTIVE=prod`), which sets `JWT_COOKIE_SECURE=true`, defaults `JWT_COOKIE_SAME_SITE=None` for cross-site hosting, disables stack traces in error responses, and disables Swagger UI unless explicitly enabled.
 2. Provide strong `MONGODB_URI`, `JWT_SECRET` (>= 256 bits), and `CORS_ALLOWED_ORIGINS` (HTTPS origin of the deployed frontend).
 3. Build artifacts:
    - Backend: `mvn clean package` (`target/backend-0.0.1-SNAPSHOT.jar`)
    - Frontend: `npm run build` (`dist/`)
+4. For a **dedicated demo deployment only**, set `DEMO_SEED_ENABLED=true` and a strong `DEMO_SEED_PASSWORD` in the deployment secret manager, and point `MONGODB_URI` at a dedicated demo database. Production seeding is disabled by default; enabling it against a real customer database is not recommended.
+5. Set the frontend build variable `VITE_API_BASE_URL` to the deployed API base URL. Bundled craft images under `frontend/public/images` are included with the frontend build. Configure `UPLOAD_DIR` as persistent backend storage if users will upload profile photos.
+
+### Deploy this monorepo with Render + Vercel
+
+Both services can be connected to the same GitHub repository (`Dhanushri-D/KaiValam.git`):
+
+1. **Render backend:** Create a Web Service from the repository. Set the Root Directory to `KaiValam/backend`, Runtime to Docker, and Dockerfile path to `./Dockerfile`. The included Dockerfile builds the Spring Boot API. Use a paid Render instance with a persistent disk if profile-photo uploads must survive redeploys; mount it at `/var/data` and set `UPLOAD_DIR=/var/data/uploads`.
+2. **Configure Render environment variables:** Set `SPRING_PROFILES_ACTIVE=prod`, `DEMO_SEED_ENABLED=true`, a strong unique `DEMO_SEED_PASSWORD`, `MONGODB_URI` for a dedicated demo database, `JWT_SECRET` (unique random secret), `JWT_COOKIE_SECURE=true`, `JWT_COOKIE_SAME_SITE=None`, and `UPLOAD_DIR=/var/data/uploads`. Do not set `SERVER_PORT`; the app reads Render's `PORT`. Add `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` after Vercel gives you its deployed domain. Whitelist Render's outbound IP addresses in MongoDB Atlas.
+3. **Vercel frontend:** Import the same repository as a separate Vercel project. Set Root Directory to `KaiValam/frontend`, Framework Preset to Vite, Build Command to `npm run build`, Output Directory to `dist`, and Environment Variable `VITE_API_BASE_URL` to `https://<your-render-service>.onrender.com/api/v1`. The included `vercel.json` supports React Router deep links. Redeploy after setting the variable.
+4. Copy the Vercel production URL into Render's `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` (exact origin, without a trailing slash), then redeploy the backend. The API returns the CSRF token in JSON and uses secure `SameSite=None` cookies for Vercel/Render cross-site requests. For reliable refresh-cookie behavior across browsers, use custom frontend/API hostnames under the same site, such as `app.example.com` and `api.example.com`; default Vercel and Render domains are cross-site and browser third-party-cookie restrictions can interfere with login persistence.
+5. Confirm `https://<your-render-service>.onrender.com/actuator/health` is healthy, then test login, refresh after reloading the Vercel app, profile editing, and image uploads. Bundled craft images are served by Vercel; user-uploaded images are served by Render from the persistent disk.

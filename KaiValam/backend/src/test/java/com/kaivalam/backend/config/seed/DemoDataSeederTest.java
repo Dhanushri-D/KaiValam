@@ -23,12 +23,16 @@ import com.kaivalam.backend.inventory.repository.InventoryItemRepository;
 import com.kaivalam.backend.inventory.repository.InventoryTransactionRepository;
 import com.kaivalam.backend.inventory.repository.MaterialRepository;
 import com.kaivalam.backend.notification.repository.NotificationRepository;
+import com.kaivalam.backend.marketplace.repository.CustomOrderRequestRepository;
+import com.kaivalam.backend.marketplace.model.CustomOrderRequest;
 import com.kaivalam.backend.order.model.Order;
 import com.kaivalam.backend.order.model.OrderItem;
 import com.kaivalam.backend.order.repository.OrderItemRepository;
 import com.kaivalam.backend.order.repository.OrderRepository;
 import com.kaivalam.backend.payment.model.ArtisanPayment;
+import com.kaivalam.backend.payment.model.PaymentRecord;
 import com.kaivalam.backend.payment.repository.ArtisanPaymentRepository;
+import com.kaivalam.backend.payment.repository.PaymentRecordRepository;
 import com.kaivalam.backend.procurement.model.*;
 import com.kaivalam.backend.procurement.repository.*;
 import com.kaivalam.backend.product.model.Product;
@@ -49,6 +53,7 @@ import com.kaivalam.backend.user.model.Role;
 import com.kaivalam.backend.user.model.User;
 import com.kaivalam.backend.user.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -56,10 +61,24 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class DemoDataSeederTest {
+
+    @Test
+    void requiresAStrongPasswordWhenProductionDemoSeedingIsEnabled() {
+        AppProperties props = new AppProperties();
+        props.getDemo().getSeed().setEnabled(true);
+        props.getDemo().getSeed().setRequirePassword(true);
+        props.getDemo().getSeed().setPassword("weak");
+        DemoDataSeeder seeder = new DemoDataSeeder(props, null, null, null, null, null);
+
+        assertThatThrownBy(() -> seeder.run(new DefaultApplicationArguments()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DEMO_SEED_PASSWORD");
+    }
 
     @Test
     void seedsAllRolesWithHashedPasswordsAndIsIdempotentOnRepeatRun() {
@@ -224,6 +243,10 @@ class DemoDataSeederTest {
                 invRepo, mock(InventoryTransactionRepository.class)
         );
         DemoProductSeeder productSeeder = new DemoProductSeeder(catRepo, prodRepo, imageService);
+        NotificationRepository notificationRepo = mock(NotificationRepository.class);
+        CustomOrderRequestRepository customOrderRepo = mock(CustomOrderRequestRepository.class);
+        BulkProcurementGroupRepository bulkGroupRepo = mock(BulkProcurementGroupRepository.class);
+        PaymentRecordRepository paymentRecordRepo = mock(PaymentRecordRepository.class);
         DemoOrderSeeder orderSeeder = new DemoOrderSeeder(
                 ordRepo,
                 mock(OrderItemRepository.class),
@@ -238,7 +261,10 @@ class DemoDataSeederTest {
                 mock(ArtisanPaymentRepository.class),
                 mock(AttendanceRecordRepository.class),
                 mock(ReviewRepository.class),
-                mock(NotificationRepository.class)
+                notificationRepo,
+                customOrderRepo,
+                bulkGroupRepo,
+                paymentRecordRepo
         );
 
         DemoDataSeeder seeder = new DemoDataSeeder(
@@ -249,11 +275,15 @@ class DemoDataSeederTest {
         int userCountAfterFirst = users.size();
         int productCountAfterFirst = products.size();
 
-        assertThat(first.artisans()).isEqualTo(3);
-        assertThat(first.suppliers()).isEqualTo(2);
-        assertThat(first.customers()).isEqualTo(2);
+        assertThat(first.artisans()).isEqualTo(5);
+        assertThat(first.suppliers()).isEqualTo(5);
+        assertThat(first.customers()).isEqualTo(5);
         assertThat(first.materials()).isEqualTo(7);
         assertThat(first.products()).isEqualTo(8);
+        assertThat(orders).hasSize(5);
+        verify(customOrderRepo, times(5)).save(any(CustomOrderRequest.class));
+        verify(bulkGroupRepo, times(5)).save(any(BulkProcurementGroup.class));
+        verify(paymentRecordRepo, times(5)).save(any(PaymentRecord.class));
 
         // Verify all 4 roles exist with BCrypt hashes
         assertThat(users.values()).extracting(User::getRole)

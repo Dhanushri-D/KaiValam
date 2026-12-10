@@ -115,6 +115,26 @@ public class DemoUserSeeder {
                 "Bridal Aari embroidery, beaded ornaments, and crochet gifts [Demo Account]",
                 rawDemoPassword
         ));
+        artisans.put("ART-DEMO-004", ensureArtisan(
+                "lakshmi.artisan@kaivalam.test", "+919842201004", "Lakshmi Rajan", "Madurai Clay Studio",
+                "ART-DEMO-004", "madurai-clay-studio", "Pottery",
+                List.of("Terracotta Pottery", "Hand Painting", "Festival Diyas"),
+                5, "12 Meenakshi Bazaar Road", "Madurai", "Madurai", "Tamil Nadu",
+                cluster, "Madurai Terracotta Makers",
+                "/images/craft-bangles-pottery.jpg",
+                "Hand-painted terracotta pots and traditional festival diyas [Demo Account]",
+                rawDemoPassword
+        ));
+        artisans.put("ART-DEMO-005", ensureArtisan(
+                "revathi.artisan@kaivalam.test", "+919842201005", "Revathi Selvam", "Erode Crochet Works",
+                "ART-DEMO-005", "erode-crochet-works", "Woollen and Crochet",
+                List.of("Crochet Bags", "Woollen Florals", "Natural Dyeing"),
+                4, "7 Perundurai Craft Street", "Erode", "Erode", "Tamil Nadu",
+                cluster, "Erode Crochet Collective",
+                "/images/craft-crochet-wool.jpg",
+                "Hand-crocheted bags and woollen gifts made in small batches [Demo Account]",
+                rawDemoPassword
+        ));
 
         Map<String, SupplierProfile> suppliers = new LinkedHashMap<>();
         suppliers.put("SUP-DEMO-001", ensureSupplier(
@@ -133,6 +153,30 @@ public class DemoUserSeeder {
                 "/images/craft-materials.jpg",
                 rawDemoPassword
         ));
+        suppliers.put("SUP-DEMO-003", ensureSupplier(
+                "thanjavur.clay@kaivalam.test", "+919842301003", "Thanjavur Clay & Craft Supply", "Suresh Kumar",
+                "SUP-DEMO-003", "41 South Main Road", "Thanjavur", "Thanjavur", "Tamil Nadu",
+                List.of("Clay & Pottery Supplies", "Adhesives & Finishes"),
+                "Local source for terracotta clay, pigments, and pottery finishing materials [Demo Account]",
+                "/images/craft-bangles-pottery.jpg",
+                rawDemoPassword
+        ));
+        suppliers.put("SUP-DEMO-004", ensureSupplier(
+                "salem.naturalfibres@kaivalam.test", "+919842301004", "Salem Natural Fibre Mart", "Uma Devi",
+                "SUP-DEMO-004", "9 Shevapet Market", "Salem", "Salem", "Tamil Nadu",
+                List.of("Bamboo & Natural Fibers", "Packaging Materials"),
+                "Wholesale bamboo, cane, and recyclable packaging for artisan clusters [Demo Account]",
+                "/images/craft-decor-baskets.jpg",
+                rawDemoPassword
+        ));
+        suppliers.put("SUP-DEMO-005", ensureSupplier(
+                "tiruppur.textiles@kaivalam.test", "+919842301005", "Tiruppur Textile & Zari House", "Farzana Begum",
+                "SUP-DEMO-005", "28 Kumaran Road", "Tiruppur", "Tiruppur", "Tamil Nadu",
+                List.of("Embroidery Supplies", "Yarns & Threads"),
+                "Supplier of Aari cloth, zari thread, and embroidery supplies [Demo Account]",
+                "/images/craft-aari-embroidery.jpg",
+                rawDemoPassword
+        ));
 
         Map<String, CustomerProfile> customers = new LinkedHashMap<>();
         customers.put("CUST-DEMO-001", ensureCustomer(
@@ -147,8 +191,47 @@ public class DemoUserSeeder {
                 "/images/craft-plates-decor.jpg",
                 rawDemoPassword
         ));
+        customers.put("CUST-DEMO-003", ensureCustomer(
+                "divya.buyer@kaivalam.test", "+919842401003", "Divya Narayanan [Demo Account]",
+                "CUST-DEMO-003", "8 Race Course Road", "Coimbatore", "Coimbatore", "Tamil Nadu",
+                "/images/craft-aari-embroidery.jpg",
+                rawDemoPassword
+        ));
+        customers.put("CUST-DEMO-004", ensureCustomer(
+                "arun.buyer@kaivalam.test", "+919842401004", "Arun Prakash [Demo Account]",
+                "CUST-DEMO-004", "25 East Veli Street", "Madurai", "Madurai", "Tamil Nadu",
+                "/images/craft-decor-baskets.jpg",
+                rawDemoPassword
+        ));
+        customers.put("CUST-DEMO-005", ensureCustomer(
+                "sowmya.buyer@kaivalam.test", "+919842401005", "Sowmya Iyer [Demo Account]",
+                "CUST-DEMO-005", "14 Thillai Nagar", "Tiruchirappalli", "Tiruchirappalli", "Tamil Nadu",
+                "/images/craft-crochet-wool.jpg",
+                rawDemoPassword
+        ));
+
+        ensureAdditionalClusters();
 
         return new SeededUsersContext(adminUser, artisans, suppliers, customers, cluster);
+    }
+
+    private void ensureAdditionalClusters() {
+        List<Cluster> additional = List.of(
+                Cluster.builder().code("CLU-TN-DEMO-02").name("Madurai Craft Cluster")
+                        .district("Madurai").state("Tamil Nadu")
+                        .description("Demo artisan cluster for terracotta and traditional crafts").active(true).build(),
+                Cluster.builder().code("CLU-TN-DEMO-03").name("Erode Fibre & Crochet Cluster")
+                        .district("Erode").state("Tamil Nadu")
+                        .description("Demo artisan cluster for crochet and natural fibres").active(true).build(),
+                Cluster.builder().code("CLU-TN-DEMO-04").name("Salem Natural Craft Cluster")
+                        .district("Salem").state("Tamil Nadu")
+                        .description("Demo artisan cluster for bamboo and natural fibre work").active(true).build(),
+                Cluster.builder().code("CLU-TN-DEMO-05").name("Thanjavur Artisan Cluster")
+                        .district("Thanjavur").state("Tamil Nadu")
+                        .description("Demo artisan cluster for clay and decorative crafts").active(true).build()
+        );
+        additional.forEach(cluster -> clusterRepository.findByCode(cluster.getCode())
+                .orElseGet(() -> clusterRepository.save(cluster)));
     }
 
     private User ensureUser(
