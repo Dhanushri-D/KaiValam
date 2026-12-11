@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, CheckCircle2, XCircle, Image as ImageIcon } from 'lucide-react';
 import { useErp } from '../../context/ErpContext';
+import { resolveBackendAssetUrl } from '../../api/client';
 import { formatINR, formatDate } from '../../utils/format';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Modal } from '../../components/Modal';
@@ -84,7 +85,7 @@ export function SellerCustomRequestsView() {
                 <p>{req.requirements}</p>
                 {req.referenceImageUrl ? (
                   <img
-                    src={req.referenceImageUrl}
+                    src={resolveBackendAssetUrl(req.referenceImageUrl)}
                     alt="Customer reference"
                     className="w-32 h-24 object-cover rounded-xl border border-[#245B45]/15 mt-2"
                   />

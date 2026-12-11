@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useErp } from '../../context/ErpContext';
+import { resolveBackendAssetUrl } from '../../api/client';
 import { DEFECT_CATEGORIES, formatDate, readFileAsDataUrl } from '../../utils/format';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ClusterBarChart } from '../../components/Charts';
@@ -636,7 +637,7 @@ export function QualityMonitoringView() {
                     {referenceImages.length > 0 && (
                       <div className="flex flex-wrap gap-2 pt-1">
                         {referenceImages.map((src, i) => (
-                          <img key={i} src={src} alt={`QC sample ${i + 1}`} className="w-16 h-16 object-cover rounded-lg border" />
+                          <img key={i} src={resolveBackendAssetUrl(src)} alt={`QC sample ${i + 1}`} className="w-16 h-16 object-cover rounded-lg border" />
                         ))}
                       </div>
                     )}

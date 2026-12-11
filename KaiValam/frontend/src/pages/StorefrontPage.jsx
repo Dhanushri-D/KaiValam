@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useErp } from '../context/ErpContext';
+import { resolveBackendAssetUrl } from '../api/client';
 import { formatINR, formatDate, readFileAsDataUrl } from '../utils/format';
 import { ProductImage, ProfileImage, FallbackImage } from '../components/AppImages';
 import { QrCodeCard } from '../components/QrCodeCard';
@@ -168,7 +169,7 @@ export function StorefrontPage() {
         <section className="bg-white rounded-3xl overflow-hidden border border-[#245B45]/15 shadow-sm">
           <div className={`h-44 sm:h-56 relative bg-gradient-to-r ${seller.coverTheme || 'from-[#245B45] to-[#1A4433]'}`}>
             {seller.coverUrl && (
-              <img src={seller.coverUrl} alt={seller.businessName} className="w-full h-full object-cover" />
+              <img src={resolveBackendAssetUrl(seller.coverUrl)} alt={seller.businessName} className="w-full h-full object-cover" />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
             <div className="absolute top-4 right-4 flex gap-2">

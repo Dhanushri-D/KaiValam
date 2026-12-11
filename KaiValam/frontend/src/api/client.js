@@ -1,6 +1,23 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+const DEFAULT_API_BASE_URL = 'https://kaivalam.onrender.com/api/v1';
+const RAW_API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL)
+  .trim()
+  .replace(/\/+$/, '');
+
+export const API_BASE_URL = RAW_API_BASE_URL.endsWith('/api/v1')
+  ? RAW_API_BASE_URL
+  : `${RAW_API_BASE_URL}/api/v1`;
+
+export const API_ORIGIN = API_BASE_URL.replace(/\/api\/v1$/, '');
+
+export function resolveBackendAssetUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  if (url.startsWith('/api/')) {
+    return `${API_ORIGIN}${url}`;
+  }
+  return url;
+}
 
 let inMemoryAccessToken = null;
 let onSessionExpiredCallback = null;

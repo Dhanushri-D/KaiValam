@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { resolveBackendAssetUrl } from '../api/client';
 import { ProductIllustration } from './CraftVisuals';
 import {
   CRAFT_ASSET_MAP,
@@ -19,7 +20,11 @@ export function FallbackImage({
   roundedClass = '',
 }) {
   const candidates = Array.from(
-    new Set([src, fallbackSrc, CRAFT_ASSET_MAP.heroWorkshop.src].filter(Boolean))
+    new Set(
+      [src, fallbackSrc, CRAFT_ASSET_MAP.heroWorkshop.src]
+        .filter(Boolean)
+        .map(resolveBackendAssetUrl)
+    )
   );
   const [index, setIndex] = useState(0);
   const [loaded, setLoaded] = useState(false);

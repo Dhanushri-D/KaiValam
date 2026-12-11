@@ -10,6 +10,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useErp } from '../../context/ErpContext';
+import { resolveBackendAssetUrl } from '../../api/client';
 import { PRODUCT_CATEGORIES, readFileAsDataUrl } from '../../utils/format';
 import { ProfileImage } from '../../components/AppImages';
 import { QrCodeCard } from '../../components/QrCodeCard';
@@ -167,7 +168,7 @@ export function MyDigitalStoreView() {
               <div className="text-xs font-bold">Store Cover Banner</div>
               <div className="flex items-center gap-3">
                 <div className={`w-20 h-14 rounded-xl overflow-hidden bg-gradient-to-r ${currentSeller.coverTheme || 'from-[#245B45] to-[#1A4433]'}`}>
-                  {form.coverUrl && <img src={form.coverUrl} alt="Cover" className="w-full h-full object-cover" />}
+                  {form.coverUrl && <img src={resolveBackendAssetUrl(form.coverUrl)} alt="Cover" className="w-full h-full object-cover" />}
                 </div>
                 <label className="px-3 py-2 rounded-xl bg-white border border-[#245B45]/20 text-xs font-semibold text-[#245B45] cursor-pointer inline-flex items-center gap-1.5">
                   <Upload className="w-3.5 h-3.5" /> Upload Cover

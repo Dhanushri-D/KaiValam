@@ -20,7 +20,11 @@ public class CorsConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(appProperties.getCors().getAllowedOrigins());
+        List<String> normalizedOrigins = appProperties.getCors().getAllowedOrigins().stream()
+                .filter(origin -> origin != null && !origin.isBlank())
+                .map(origin -> origin.trim().replaceAll("/+$", ""))
+                .toList();
+        configuration.setAllowedOrigins(normalizedOrigins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-XSRF-TOKEN", "X-Requested-With", "Idempotency-Key"));
         configuration.setExposedHeaders(List.of("Set-Cookie"));

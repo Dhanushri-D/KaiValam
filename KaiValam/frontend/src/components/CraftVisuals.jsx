@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveBackendAssetUrl } from '../api/client';
 
 const CATEGORY_THEMES = {
   'Thread Bangles': {
@@ -54,7 +55,7 @@ export function ProductIllustration({
     return (
       <div className={`relative overflow-hidden bg-[#FFF8EB] ${className}`}>
         <img
-          src={imageUrl}
+          src={resolveBackendAssetUrl(imageUrl)}
           alt={title || category}
           className="w-full h-full object-cover"
         />
@@ -197,7 +198,7 @@ export function SellerAvatar({ name = 'Seller', imageUrl, index = 0, size = 'md'
   if (imageUrl) {
     return (
       <img
-        src={imageUrl}
+        src={resolveBackendAssetUrl(imageUrl)}
         alt={name}
         className={`${sizeClass} rounded-full object-cover shrink-0 ring-2 ring-[#FFF8EB] shadow-sm`}
       />

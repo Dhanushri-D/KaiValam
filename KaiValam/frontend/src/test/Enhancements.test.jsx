@@ -11,7 +11,7 @@ import { PortalShell } from '../components/PortalShell';
 import { StatusBadge } from '../components/StatusBadge';
 import { ProductImage, CategoryImage, FallbackImage } from '../components/AppImages';
 import { CustomerSignupPage } from '../pages/auth/CustomerSignupPage';
-import { apiClient } from '../api/client';
+import { apiClient, API_BASE_URL, resolveBackendAssetUrl } from '../api/client';
 
 vi.mock('../api/client', async () => {
   const actual = await vi.importActual('../api/client');
@@ -225,5 +225,19 @@ describe('Phase 7 KaiValam Enhancements (Images, Validation, EN/TA i18n, Logout)
       profileImageUrl: '/images/hero-artisans.jpg',
     });
     expect(screen.getByRole('button', { name: /Updated Admin/i })).toBeInTheDocument();
+  });
+
+  it('resolves deployed backend API URL and backend-hosted uploaded image paths', () => {
+    expect(API_BASE_URL).toBe('https://kaivalam.onrender.com/api/v1');
+    expect(resolveBackendAssetUrl('/api/v1/files/avatar.jpg')).toBe(
+      'https://kaivalam.onrender.com/api/v1/files/avatar.jpg'
+    );
+    expect(resolveBackendAssetUrl('/images/hero-artisans.jpg')).toBe('/images/hero-artisans.jpg');
+
+    const { container } = render(
+      <FallbackImage src="/api/v1/files/avatar.jpg" alt="Uploaded Avatar" />
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute('src', 'https://kaivalam.onrender.com/api/v1/files/avatar.jpg');
   });
 });

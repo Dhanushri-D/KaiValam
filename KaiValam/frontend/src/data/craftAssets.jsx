@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { resolveBackendAssetUrl } from '../api/client';
 import { ProductIllustration } from '../components/CraftVisuals';
 
 export const CRAFT_ASSET_MAP = {
@@ -144,7 +145,9 @@ export function CraftImage({
   const [loaded, setLoaded] = useState(false);
 
   const mappedAsset = resolveCategoryAsset(category);
-  const candidates = [src, mappedAsset?.src, CRAFT_ASSET_MAP.banglesPottery.src].filter(Boolean);
+  const candidates = [src, mappedAsset?.src, CRAFT_ASSET_MAP.banglesPottery.src]
+    .filter(Boolean)
+    .map(resolveBackendAssetUrl);
   const resolved = candidates[fallbackStep] || null;
 
   if (!resolved) {
