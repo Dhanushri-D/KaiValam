@@ -556,9 +556,29 @@ export function ErpProvider({ children }) {
 
   const addManualMrpRequirement = async (form) => {
     try {
-      const material = state.rawMaterials.find((item) => item.id === form.materialId);
-      if (!material) {
-        throw new Error('Select one of your materials before adding a requirement.');
+      let material;
+      if (form.createMaterial) {
+        const materialName = String(form.materialName || '').trim();
+        const materialCategory = String(form.materialCategory || '').trim();
+        const materialUnit = String(form.materialUnit || '').trim();
+        if (!materialName || !materialCategory || !materialUnit) {
+          throw new Error('Enter a material name, category, and unit.');
+        }
+        const materialResponse = await erpApi.saveMaterial({
+          name: materialName,
+          category: materialCategory,
+          unit: materialUnit,
+          minStockLevel: 0,
+          initialStockQty: 0,
+          avgPurchasePrice: 0,
+        });
+        material = materialResponse.data?.data;
+      } else {
+        material = state.rawMaterials.find((item) => item.id === form.materialId);
+      }
+
+      if (!material?.id) {
+        throw new Error('Select or create a material before adding a requirement.');
       }
       await erpApi.createPurchaseRequest({
         productName: form.productName,

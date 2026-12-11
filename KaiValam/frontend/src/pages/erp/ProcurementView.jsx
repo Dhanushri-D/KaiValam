@@ -85,11 +85,14 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
 
   // Forms
   const [mrpForm, setMrpForm] = useState({
-    orderId: 'MANUAL-BATCH',
     productName: '',
-    orderQty: '',
+    orderQty: '1',
     materialId: state.rawMaterials[0]?.id || '',
     requiredQty: '',
+    createMaterial: state.rawMaterials.length === 0,
+    materialName: '',
+    materialCategory: '',
+    materialUnit: '',
   });
 
   const [extForm, setExtForm] = useState({
@@ -140,6 +143,20 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
     setCompareMatId(materialId);
     setCompareQty(Math.max(1, Math.ceil(qty || 5)));
     onNavigateSection?.(artisanMode ? 'suppliers' : 'comparison');
+  };
+
+  const openMrpModal = () => {
+    setMrpForm({
+      productName: '',
+      orderQty: '1',
+      materialId: state.rawMaterials[0]?.id || '',
+      requiredQty: '',
+      createMaterial: state.rawMaterials.length === 0,
+      materialName: '',
+      materialCategory: '',
+      materialUnit: '',
+    });
+    setMrpModalOpen(true);
   };
 
   const openPoFromQuote = (quote) => {
@@ -293,6 +310,9 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
 
   const selectedCompareMat = state.rawMaterials.find((m) => m.id === compareMatId);
   const aiBestQuote = evaluatedQuotes.length > 0 ? [...evaluatedQuotes].sort((a, b) => b.aiScore - a.aiScore)[0] : null;
+  const visibleMrp = aggregatedMrp.filter((material) => artisanMode
+    ? material.requiredQty > 0
+    : material.requiredQty > 0 || material.usableQty <= material.minStockLevel);
 
   const tabs = [
     { key: 'mrp', label: '1. Material Requirements (MRP)', icon: ClipboardList },
@@ -335,16 +355,15 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
             </div>
             <button
               type="button"
-              disabled={!state.rawMaterials.length}
-              onClick={() => setMrpModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
+              onClick={openMrpModal}
+              className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
             >
               <Plus className="w-4 h-4" /> Add Manual Requirement
             </button>
           </div>
           {state.rawMaterials.length === 0 && (
             <p className="text-sm text-[#252525]/65">
-              Add a material in My Inventory before creating a requirement or supplier quote.
+              Add a requirement here by creating a material as part of the form. It will be saved to your inventory with zero opening stock.
             </p>
           )}
 
@@ -371,36 +390,43 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
-                  {aggregatedMrp
-                    .filter((m) => m.requiredQty > 0 || m.usableQty <= m.minStockLevel)
-                    .map((m) => (
-                      <tr key={m.id} className="hover:bg-[#F8F6F0]/60">
-                        <td className="py-3.5 px-4 font-bold text-[#252525]">{m.name}</td>
-                        <td className="py-3.5 px-4 font-semibold">{m.requiredQty} {m.unit}</td>
-                        <td className="py-3.5 px-4 font-semibold">{m.usableQty} {m.unit}</td>
-                        <td className="py-3.5 px-4">
-                          {m.shortageQty > 0 ? (
-                            <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold">
-                              Short {m.shortageQty} {m.unit}
-                            </span>
-                          ) : (
-                            <span className="text-emerald-700 font-bold">0 {m.unit}</span>
-                          )}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <StatusBadge status={m.shortageQty > 0 ? 'Materials Required' : 'In Stock'} />
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <button
-                            type="button"
-                            onClick={() => jumpCompare(m.id, m.shortageQty || m.minStockLevel)}
-                            className="px-3 py-1.5 rounded-lg bg-[#245B45] hover:bg-[#1A4433] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
-                          >
-                            {artisanMode ? 'Find Suppliers' : 'Compare Suppliers'} <ArrowRight className="w-3 h-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                  {visibleMrp.map((m) => (
+                    <tr key={m.id} className="hover:bg-[#F8F6F0]/60">
+                      <td className="py-3.5 px-4 font-bold text-[#252525]">{m.name}</td>
+                      <td className="py-3.5 px-4 font-semibold">{m.requiredQty} {m.unit}</td>
+                      <td className="py-3.5 px-4 font-semibold">{m.usableQty} {m.unit}</td>
+                      <td className="py-3.5 px-4">
+                        {m.shortageQty > 0 ? (
+                          <span className="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold">
+                            Short {m.shortageQty} {m.unit}
+                          </span>
+                        ) : (
+                          <span className="text-emerald-700 font-bold">0 {m.unit}</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <StatusBadge status={m.shortageQty > 0 ? 'Materials Required' : 'In Stock'} />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <button
+                          type="button"
+                          onClick={() => jumpCompare(m.id, m.shortageQty || m.minStockLevel)}
+                          className="px-3 py-1.5 rounded-lg bg-[#245B45] hover:bg-[#1A4433] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          {artisanMode ? 'Find Suppliers' : 'Compare Suppliers'} <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {visibleMrp.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="px-4 py-6 text-center text-[#252525]/60">
+                        {artisanMode
+                          ? 'No material requirements yet. Add your own requirements to get started.'
+                          : 'No material demand or low-stock items to show.'}
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -414,12 +440,14 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
                 <div key={mrp.id} className="bg-white rounded-2xl p-5 border border-[#245B45]/10 shadow-xs space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <span className="text-xs font-extrabold text-[#245B45]">{mrp.id} • Order {mrp.orderId}</span>
+                      <span className="text-xs font-extrabold text-[#245B45]">
+                        {mrp.requestCode || mrp.id} • {mrp.orderCode === 'MANUAL' ? 'Manual Requirement' : `Order ${mrp.orderCode || mrp.orderId || ''}`}
+                      </span>
                       <h3 className="text-sm font-bold text-[#252525] mt-0.5">
                         {mrp.productName} ({mrp.orderQty} pcs)
                       </h3>
                     </div>
-                    <StatusBadge status={mrp.status === 'Shortage Detected' ? 'Materials Required' : 'Confirmed'} />
+                    <StatusBadge status={['SHORTAGE_DETECTED', 'Shortage Detected'].includes(mrp.status) ? 'Materials Required' : 'Confirmed'} />
                     {artisanMode && mrp.orderCode === 'MANUAL' && (
                       <button
                         type="button"
@@ -480,6 +508,13 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
                   </div>
                 </div>
               ))}
+              {state.mrpRequirements.length === 0 && (
+                <p className="lg:col-span-2 bg-white rounded-2xl p-5 border border-[#245B45]/10 text-sm text-[#252525]/60">
+                  {artisanMode
+                    ? 'You have no saved material requirements yet. Use “Add Manual Requirement” to create your own.'
+                    : 'No material requirements have been recorded.'}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -993,7 +1028,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
 
       {/* MODALS */}
       {/* Add Manual MRP Modal */}
-      <Modal open={mrpModalOpen} onClose={() => setMrpModalOpen(false)} title="Create Manual Material Requirement">
+      <Modal open={mrpModalOpen} onClose={() => setMrpModalOpen(false)} title="Create Material Requirement">
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -1003,14 +1038,64 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="m-prod" className="block text-xs font-bold mb-1">Batch / Purpose *</label>
-              <input id="m-prod" required value={mrpForm.productName} onChange={(e) => setMrpForm({ ...mrpForm, productName: e.target.value })} placeholder="e.g. Festival Crochet Stock" className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
+              <label htmlFor="m-prod" className="block text-xs font-bold mb-1">Batch / Purpose (optional)</label>
+              <input id="m-prod" value={mrpForm.productName} onChange={(e) => setMrpForm({ ...mrpForm, productName: e.target.value })} placeholder="e.g. Festival Crochet Stock" className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
             </div>
             <div>
-              <label htmlFor="m-mat" className="block text-xs font-bold mb-1">Raw Material</label>
-              <select id="m-mat" value={mrpForm.materialId} onChange={(e) => setMrpForm({ ...mrpForm, materialId: e.target.value })} className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm">
-                {state.rawMaterials.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.unit})</option>)}
-              </select>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <label htmlFor={mrpForm.createMaterial ? 'm-material-name' : 'm-mat'} className="block text-xs font-bold">
+                  {mrpForm.createMaterial ? 'Material Name *' : 'Raw Material *'}
+                </label>
+                {state.rawMaterials.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setMrpForm({ ...mrpForm, createMaterial: !mrpForm.createMaterial })}
+                    className="text-[11px] font-bold text-[#245B45] underline cursor-pointer"
+                  >
+                    {mrpForm.createMaterial ? 'Choose from inventory' : 'Create a new material'}
+                  </button>
+                )}
+              </div>
+              {mrpForm.createMaterial ? (
+                <div className="space-y-2">
+                  <input
+                    id="m-material-name"
+                    required
+                    value={mrpForm.materialName}
+                    onChange={(e) => setMrpForm({ ...mrpForm, materialName: e.target.value })}
+                    placeholder="Material name"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm"
+                  />
+                  <input
+                    aria-label="Material category"
+                    required
+                    value={mrpForm.materialCategory}
+                    onChange={(e) => setMrpForm({ ...mrpForm, materialCategory: e.target.value })}
+                    placeholder="Category (e.g. Yarn)"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm"
+                  />
+                  <input
+                    aria-label="Material unit"
+                    required
+                    value={mrpForm.materialUnit}
+                    onChange={(e) => setMrpForm({ ...mrpForm, materialUnit: e.target.value })}
+                    placeholder="Unit (e.g. kg, meter, piece)"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm"
+                  />
+                  <p className="text-[11px] text-[#252525]/60">This creates a material in your inventory with zero opening stock.</p>
+                </div>
+              ) : (
+                <select
+                  id="m-mat"
+                  required
+                  value={mrpForm.materialId}
+                  onChange={(e) => setMrpForm({ ...mrpForm, materialId: e.target.value })}
+                  className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm"
+                >
+                  <option value="">Select a material</option>
+                  {state.rawMaterials.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.unit})</option>)}
+                </select>
+              )}
             </div>
             <div>
               <label htmlFor="m-req" className="block text-xs font-bold mb-1">Required Quantity *</label>
@@ -1019,7 +1104,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMod
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setMrpModalOpen(false)} className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer">Cancel</button>
-            <button type="submit" disabled={!state.rawMaterials.length} className="px-5 py-2 rounded-xl bg-[#245B45] disabled:opacity-50 text-white text-xs font-bold cursor-pointer">Add Requirement</button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer">Add Requirement</button>
           </div>
         </form>
       </Modal>
