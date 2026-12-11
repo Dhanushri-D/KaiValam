@@ -14,6 +14,7 @@ import enInventory from './locales/en/inventory.json';
 import enProduction from './locales/en/production.json';
 import enQuality from './locales/en/quality.json';
 import enPayments from './locales/en/payments.json';
+import enExhibitions from './locales/en/exhibitions.json';
 
 import taCommon from './locales/ta/common.json';
 import taLanding from './locales/ta/landing.json';
@@ -28,6 +29,7 @@ import taInventory from './locales/ta/inventory.json';
 import taProduction from './locales/ta/production.json';
 import taQuality from './locales/ta/quality.json';
 import taPayments from './locales/ta/payments.json';
+import taExhibitions from './locales/ta/exhibitions.json';
 
 export const LANG_STORAGE_KEY = 'kaivalam_lang';
 
@@ -54,6 +56,7 @@ export const resources = {
     production: enProduction,
     quality: enQuality,
     payments: enPayments,
+    exhibitions: enExhibitions,
   },
   ta: {
     common: taCommon,
@@ -69,6 +72,7 @@ export const resources = {
     production: taProduction,
     quality: taQuality,
     payments: taPayments,
+    exhibitions: taExhibitions,
   },
 };
 
@@ -91,6 +95,7 @@ i18n.use(initReactI18next).init({
     'production',
     'quality',
     'payments',
+    'exhibitions',
   ],
   interpolation: {
     escapeValue: false,

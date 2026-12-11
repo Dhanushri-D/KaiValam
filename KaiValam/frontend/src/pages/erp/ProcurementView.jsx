@@ -27,15 +27,19 @@ import { MaterialImage, ProfileImage } from '../../components/AppImages';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Modal } from '../../components/Modal';
 
-export function ProcurementView({ section = 'mrp', onNavigateSection }) {
+export function ProcurementView({ section = 'mrp', onNavigateSection, artisanMode = false }) {
   const { t } = useTranslation(['procurement', 'common']);
   const {
     state,
     aggregatedMrp,
     addManualMrpRequirement,
+    deleteManualMrpRequirement,
     updateMrpLineQty,
     addExternalSupplierQuote,
+    updateExternalSupplierQuote,
+    deleteExternalSupplierQuote,
     createPurchaseOrder,
+    deletePurchaseOrder,
     updateProcurementStatus,
     confirmGoodsReceipt,
     createBulkGroup,
@@ -44,7 +48,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
   } = useErp();
 
   const [compareMatId, setCompareMatId] = useState(state.rawMaterials[0]?.id || '');
-  const [compareQty, setCompareQty] = useState(8);
+  const [compareQty, setCompareQty] = useState(1);
   const [compareTypeFilter, setCompareTypeFilter] = useState('All');
   const [compareSort, setCompareSort] = useState('ai');
   const [serverComparisonRows, setServerComparisonRows] = useState([]);
@@ -56,7 +60,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
   }, [compareMatId, state.rawMaterials]);
 
   React.useEffect(() => {
-    if (!compareMatId) return;
+    if (!compareMatId || (artisanMode && section !== 'comparison')) return;
     let active = true;
     erpApi.compareQuotes(compareMatId, compareQty)
       .then((res) => {
@@ -68,12 +72,14 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
         if (active) setServerComparisonRows([]);
       });
     return () => { active = false; };
-  }, [compareMatId, compareQty, state.externalQuotes.length, state.supplierQuotes.length]);
+  }, [artisanMode, section, compareMatId, compareQty, state.externalQuotes.length, state.supplierQuotes.length]);
 
   // Modals
   const [mrpModalOpen, setMrpModalOpen] = useState(false);
   const [extModalOpen, setExtModalOpen] = useState(false);
+  const [editingExternalQuote, setEditingExternalQuote] = useState(null);
   const [poModalOpen, setPoModalOpen] = useState(false);
+  const [editingPurchaseOrder, setEditingPurchaseOrder] = useState(null);
   const [grnModalPo, setGrnModalPo] = useState(null);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
 
@@ -81,32 +87,32 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
   const [mrpForm, setMrpForm] = useState({
     orderId: 'MANUAL-BATCH',
     productName: '',
-    orderQty: 50,
-    materialId: 'MAT-01',
-    requiredQty: 5,
+    orderQty: '',
+    materialId: state.rawMaterials[0]?.id || '',
+    requiredQty: '',
   });
 
   const [extForm, setExtForm] = useState({
     supplierName: '',
-    phone: '+91 ',
-    location: 'Tiruppur',
-    materialId: 'MAT-01',
-    unitPrice: 415,
-    availableQty: 25,
+    phone: '',
+    location: '',
+    materialId: state.rawMaterials[0]?.id || '',
+    unitPrice: '',
+    availableQty: '',
     qualityGrade: 'Grade A',
-    deliveryCharge: 120,
+    deliveryCharge: 0,
     deliveryDays: 1,
-    notes: 'Local bazaar direct purchase; no app registration needed.',
+    notes: '',
   });
 
   const [poForm, setPoForm] = useState({
-    materialId: 'MAT-01',
-    supplierId: 'SUP-A',
-    supplierName: 'Registered Supplier A (Cauvery Yarns)',
+    materialId: state.rawMaterials[0]?.id || '',
+    supplierId: '',
+    supplierName: '',
     supplierType: 'Registered',
-    orderedQty: 8,
-    unitPrice: 450,
-    deliveryCharge: 100,
+    orderedQty: '',
+    unitPrice: '',
+    deliveryCharge: 0,
     expectedDate: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
     isOutsidePurchase: false,
     paymentStatus: 'Pending',
@@ -114,12 +120,12 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
   });
 
   const [grnForm, setGrnForm] = useState({
-    receivedQty: 8,
-    acceptedQty: 7.5,
-    rejectedQty: 0.5,
-    actualUnitPrice: 450,
-    invoiceRef: 'INV-2026-441',
-    notes: '0.5 kg damp outer cone rejected during receipt check.',
+    receivedQty: '',
+    acceptedQty: '',
+    rejectedQty: '',
+    actualUnitPrice: '',
+    invoiceRef: '',
+    notes: '',
   });
 
   const [bulkForm, setBulkForm] = useState({
@@ -133,10 +139,11 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
   const jumpCompare = (materialId, qty) => {
     setCompareMatId(materialId);
     setCompareQty(Math.max(1, Math.ceil(qty || 5)));
-    onNavigateSection?.('comparison');
+    onNavigateSection?.(artisanMode ? 'suppliers' : 'comparison');
   };
 
   const openPoFromQuote = (quote) => {
+    setEditingPurchaseOrder(null);
     setPoForm({
       materialId: quote.materialId,
       supplierId: quote.supplierId,
@@ -155,6 +162,51 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
     setPoModalOpen(true);
   };
 
+  const openNewExternalQuote = () => {
+    setEditingExternalQuote(null);
+    setExtForm({
+      supplierName: '',
+      phone: '',
+      location: '',
+      materialId: state.rawMaterials[0]?.id || '',
+      unitPrice: '',
+      availableQty: '',
+      qualityGrade: 'Grade A',
+      deliveryCharge: 0,
+      deliveryDays: 1,
+      notes: '',
+    });
+    setExtModalOpen(true);
+  };
+
+  const openEditExternalQuote = (quote) => {
+    setEditingExternalQuote(quote);
+    setExtForm({
+      supplierName: quote.supplierName || '',
+      phone: quote.contactNumber || quote.phone || '',
+      location: quote.location || '',
+      materialId: quote.materialId || '',
+      unitPrice: quote.unitPrice || '',
+      availableQty: quote.availableQty || '',
+      qualityGrade: quote.qualityGrade || 'Grade A',
+      deliveryCharge: quote.deliveryCharge || 0,
+      deliveryDays: quote.deliveryDays || 1,
+      notes: quote.notes || '',
+    });
+    setExtModalOpen(true);
+  };
+
+  const submitExternalQuote = async (e) => {
+    e.preventDefault();
+    const saved = editingExternalQuote
+      ? await updateExternalSupplierQuote(editingExternalQuote.id, extForm)
+      : await addExternalSupplierQuote(extForm);
+    if (saved) {
+      setExtModalOpen(false);
+      setEditingExternalQuote(null);
+    }
+  };
+
   const openGrnModal = (po) => {
     const remaining = Math.max(0.5, Number((po.orderedQty - po.receivedQty).toFixed(2)));
     setGrnModalPo(po);
@@ -166,6 +218,43 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
       invoiceRef: `INV-${po.id}`,
       notes: '',
     });
+  };
+
+  const openNewPurchaseOrder = () => {
+    setEditingPurchaseOrder(null);
+    setPoForm({
+      materialId: state.rawMaterials[0]?.id || '',
+      supplierId: '',
+      supplierName: '',
+      supplierType: 'External',
+      orderedQty: '',
+      unitPrice: '',
+      deliveryCharge: 0,
+      expectedDate: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
+      isOutsidePurchase: true,
+      paymentStatus: 'Pending',
+      notes: '',
+    });
+    setPoModalOpen(true);
+  };
+
+  const openEditPurchaseOrder = (po) => {
+    setEditingPurchaseOrder(po);
+    setPoForm({
+      id: po.id,
+      materialId: po.materialId,
+      supplierId: po.supplierId,
+      supplierName: po.supplierName,
+      supplierType: po.supplierType,
+      orderedQty: po.orderedQty,
+      unitPrice: po.unitPrice,
+      deliveryCharge: po.deliveryCharge,
+      expectedDate: po.expectedDate,
+      isOutsidePurchase: po.isOutsidePurchase,
+      paymentStatus: po.paymentStatus,
+      notes: po.notes || '',
+    });
+    setPoModalOpen(true);
   };
 
   const evaluatedQuotes = useMemo(() => {
@@ -211,7 +300,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
     { key: 'comparison', label: '3. Price Comparison', icon: Scale },
     { key: 'procurement', label: '4. PO & Goods Receipt', icon: Truck },
     { key: 'bulk', label: '5. Cluster Bulk Procurement', icon: Sparkles },
-  ];
+  ].filter(({ key }) => !artisanMode || !['comparison', 'bulk'].includes(key));
 
   return (
     <div className="space-y-6">
@@ -246,18 +335,24 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
             </div>
             <button
               type="button"
+              disabled={!state.rawMaterials.length}
               onClick={() => setMrpModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
+              className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
             >
               <Plus className="w-4 h-4" /> Add Manual Requirement
             </button>
           </div>
+          {state.rawMaterials.length === 0 && (
+            <p className="text-sm text-[#252525]/65">
+              Add a material in My Inventory before creating a requirement or supplier quote.
+            </p>
+          )}
 
           {/* Aggregated Shortage Matrix */}
           <div className="bg-white rounded-2xl border border-[#245B45]/10 shadow-xs overflow-hidden">
             <div className="px-5 py-4 bg-[#FFF8EB] border-b border-[#245B45]/10 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold text-[#245B45]">
-                Cluster-Wide Material Demand vs Usable Inventory
+                {artisanMode ? 'My Material Demand vs Usable Inventory' : 'Cluster-Wide Material Demand vs Usable Inventory'}
               </h2>
               <span className="text-xs text-[#252525]/70">
                 Shortage = max(0, Required − Usable Stock)
@@ -301,7 +396,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                             onClick={() => jumpCompare(m.id, m.shortageQty || m.minStockLevel)}
                             className="px-3 py-1.5 rounded-lg bg-[#245B45] hover:bg-[#1A4433] text-white font-bold inline-flex items-center gap-1 cursor-pointer"
                           >
-                            Compare Suppliers <ArrowRight className="w-3 h-3" />
+                            {artisanMode ? 'Find Suppliers' : 'Compare Suppliers'} <ArrowRight className="w-3 h-3" />
                           </button>
                         </td>
                       </tr>
@@ -325,6 +420,15 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                       </h3>
                     </div>
                     <StatusBadge status={mrp.status === 'Shortage Detected' ? 'Materials Required' : 'Confirmed'} />
+                    {artisanMode && mrp.orderCode === 'MANUAL' && (
+                      <button
+                        type="button"
+                        onClick={() => deleteManualMrpRequirement(mrp.id)}
+                        className="px-2 py-1 rounded-lg border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    )}
                   </div>
 
                   <div className="space-y-2">
@@ -347,8 +451,12 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                                 type="number"
                                 step="0.1"
                                 min="0.1"
-                                value={line.requiredQty}
-                                onChange={(e) => updateMrpLineQty(mrp.id, line.materialId, e.target.value)}
+                                defaultValue={line.requiredQty}
+                                onBlur={(e) => {
+                                  if (Number(e.target.value) !== Number(line.requiredQty)) {
+                                    updateMrpLineQty(mrp.id, line.materialId, e.target.value);
+                                  }
+                                }}
                                 className="ml-1 w-16 px-2 py-1 rounded-lg bg-white border border-[#245B45]/20 font-bold text-center"
                               />
                             </label>
@@ -358,7 +466,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                                 onClick={() => jumpCompare(line.materialId, shortage)}
                                 className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold hover:bg-rose-200 cursor-pointer"
                               >
-                                Short {shortage} {line.unit} → Procure
+                                {artisanMode ? 'Find Supplier' : `Short ${shortage} ${line.unit} → Procure`}
                               </button>
                             ) : (
                               <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">
@@ -389,12 +497,16 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
             </div>
             <button
               type="button"
-              onClick={() => setExtModalOpen(true)}
+              onClick={openNewExternalQuote}
+              disabled={state.rawMaterials.length === 0}
               className="px-4 py-2.5 rounded-xl bg-[#E7AE43] hover:bg-[#d89e32] text-[#252525] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer self-start"
             >
               <Plus className="w-4 h-4" /> Add External Supplier Quote
             </button>
           </div>
+          {state.rawMaterials.length === 0 && (
+            <p className="text-xs text-[#8F6111]">Add a material to your inventory before recording a supplier quote.</p>
+          )}
 
           <div className="p-4 rounded-2xl bg-[#FFF8EB] border border-[#E7AE43] text-xs flex items-start gap-2.5">
             <Info className="w-4 h-4 text-[#8F6111] shrink-0 mt-0.5" />
@@ -449,6 +561,32 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
               );
             })}
           </div>
+
+          {state.externalQuotes.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-base font-bold text-[#252525]">My Local Supplier Quotes</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {state.externalQuotes.map((quote) => (
+                  <div key={quote.id} className="bg-white rounded-2xl p-4 border border-[#E7AE43]/60 space-y-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-[#252525]">{quote.supplierName}</h3>
+                        <p className="text-xs text-[#252525]/65">
+                          {quote.materialName || state.rawMaterials.find((m) => m.id === quote.materialId)?.name}
+                          {' · '}{quote.location}
+                        </p>
+                      </div>
+                      <strong className="text-sm text-[#245B45]">{formatINR(quote.unitPrice)}/{quote.unit || ''}</strong>
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => openEditExternalQuote(quote)} className="px-3 py-1.5 rounded-lg border border-[#245B45]/20 text-xs font-bold cursor-pointer">Edit</button>
+                      <button type="button" onClick={() => deleteExternalSupplierQuote(quote.id)} className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer">Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       )}
 
@@ -630,13 +768,26 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                 Track Registered POs & Outside Purchases — confirm Goods Receipt with partial delivery & accepted vs rejected quality inspection
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setPoModalOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
-            >
-              <Plus className="w-4 h-4" /> New Purchase Order / Outside Purchase
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={openNewPurchaseOrder}
+                disabled={!state.rawMaterials.length}
+                className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
+              >
+                <Plus className="w-4 h-4" /> New Purchase Order / Outside Purchase
+              </button>
+              {artisanMode && (
+                <button
+                  type="button"
+                  onClick={openNewExternalQuote}
+                  disabled={!state.rawMaterials.length}
+                  className="px-4 py-2.5 rounded-xl bg-[#E7AE43] hover:bg-[#d89e32] disabled:opacity-50 text-[#252525] text-xs font-bold flex items-center gap-1.5 cursor-pointer self-start"
+                >
+                  <Plus className="w-4 h-4" /> Add External Supplier
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#245B45]/10 shadow-xs overflow-hidden">
@@ -675,20 +826,23 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                       </td>
                       <td className="py-3.5 px-4 font-extrabold text-[#245B45]">{formatINR(po.totalCost)}</td>
                       <td className="py-3.5 px-4">
-                        <select
-                          aria-label={`Status for ${po.id}`}
-                          value={po.status}
-                          onChange={(e) => updateProcurementStatus(po.id, e.target.value)}
-                          className="px-2 py-1 rounded-lg bg-[#F8F6F0] border border-[#245B45]/20 text-[11px] font-semibold mb-1 block"
-                        >
-                          {PROCUREMENT_STATUSES.map((st) => (
-                            <option key={st} value={st}>{st}</option>
-                          ))}
-                        </select>
+                        {!artisanMode && (
+                          <select
+                            aria-label={`Status for ${po.id}`}
+                            value={po.status}
+                            onChange={(e) => updateProcurementStatus(po.id, e.target.value)}
+                            className="px-2 py-1 rounded-lg bg-[#F8F6F0] border border-[#245B45]/20 text-[11px] font-semibold mb-1 block"
+                          >
+                            {PROCUREMENT_STATUSES.map((st) => (
+                              <option key={st} value={st}>{st}</option>
+                            ))}
+                          </select>
+                        )}
                         <StatusBadge status={po.status} />
                       </td>
                       <td className="py-3.5 px-4">
                         {po.status !== 'Received' && po.status !== 'Cancelled' ? (
+                          <>
                           <button
                             type="button"
                             onClick={() => openGrnModal(po)}
@@ -697,6 +851,21 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
                             <PackageCheck className="w-3.5 h-3.5 text-[#E7AE43]" />
                             Goods Receipt
                           </button>
+                          {artisanMode && po.receivedQty === 0 && (
+                            <div className="flex gap-1 mt-1">
+                              <button type="button" onClick={() => openEditPurchaseOrder(po)} className="px-2 py-1 rounded-lg border border-[#245B45]/20 text-[11px] font-bold cursor-pointer">Edit</button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm(`Delete purchase order ${po.id}?`)) deletePurchaseOrder(po.id);
+                                }}
+                                className="px-2 py-1 rounded-lg border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                          </>
                         ) : (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Stock Updated
@@ -826,10 +995,9 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
       {/* Add Manual MRP Modal */}
       <Modal open={mrpModalOpen} onClose={() => setMrpModalOpen(false)} title="Create Manual Material Requirement">
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            addManualMrpRequirement(mrpForm);
-            setMrpModalOpen(false);
+            if (await addManualMrpRequirement(mrpForm)) setMrpModalOpen(false);
           }}
           className="space-y-4"
         >
@@ -851,7 +1019,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setMrpModalOpen(false)} className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer">Cancel</button>
-            <button type="submit" className="px-5 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer">Add Requirement</button>
+            <button type="submit" disabled={!state.rawMaterials.length} className="px-5 py-2 rounded-xl bg-[#245B45] disabled:opacity-50 text-white text-xs font-bold cursor-pointer">Add Requirement</button>
           </div>
         </form>
       </Modal>
@@ -859,16 +1027,15 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
       {/* Add External Supplier Quote Modal */}
       <Modal
         open={extModalOpen}
-        onClose={() => setExtModalOpen(false)}
-        title="Add External / Local Supplier Quotation"
+        onClose={() => {
+          setExtModalOpen(false);
+          setEditingExternalQuote(null);
+        }}
+        title={editingExternalQuote ? 'Edit External / Local Supplier Quotation' : 'Add External / Local Supplier Quotation'}
         subtitle="External suppliers do NOT need a KaiValam account — saved locally for fair price comparison"
       >
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            addExternalSupplierQuote(extForm);
-            setExtModalOpen(false);
-          }}
+          onSubmit={submitExternalQuote}
           className="space-y-4"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -886,7 +1053,7 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
             </div>
             <div>
               <label htmlFor="ex-mat" className="block text-xs font-bold mb-1">Material</label>
-              <select id="ex-mat" value={extForm.materialId} onChange={(e) => setExtForm({ ...extForm, materialId: e.target.value })} className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm">
+              <select id="ex-mat" required value={extForm.materialId} onChange={(e) => setExtForm({ ...extForm, materialId: e.target.value })} className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-sm">
                 {state.rawMaterials.map((m) => <option key={m.id} value={m.id}>{m.name} ({m.unit})</option>)}
               </select>
             </div>
@@ -917,7 +1084,9 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setExtModalOpen(false)} className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer">Cancel</button>
-            <button type="submit" className="px-5 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer">Save External Quote</button>
+            <button type="submit" disabled={!state.rawMaterials.length} className="px-5 py-2 rounded-xl bg-[#245B45] disabled:opacity-50 text-white text-xs font-bold cursor-pointer">
+              {editingExternalQuote ? 'Update External Quote' : 'Save External Quote'}
+            </button>
           </div>
         </form>
       </Modal>
@@ -925,15 +1094,20 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
       {/* Create Purchase Order / Outside Purchase Modal */}
       <Modal
         open={poModalOpen}
-        onClose={() => setPoModalOpen(false)}
-        title={poForm.isOutsidePurchase ? 'Record Outside Purchase (External Supplier)' : 'Create Platform Purchase Request'}
+        onClose={() => {
+          setPoModalOpen(false);
+          setEditingPurchaseOrder(null);
+        }}
+        title={editingPurchaseOrder ? 'Edit Purchase Order' : poForm.isOutsidePurchase ? 'Record Outside Purchase (External Supplier)' : 'Create Platform Purchase Request'}
       >
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            createPurchaseOrder(poForm);
-            setPoModalOpen(false);
-            onNavigateSection?.('procurement');
+            if (await createPurchaseOrder(poForm)) {
+              setPoModalOpen(false);
+              setEditingPurchaseOrder(null);
+              onNavigateSection?.('procurement');
+            }
           }}
           className="space-y-4"
         >
@@ -979,7 +1153,16 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
           </div>
 
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setPoModalOpen(false)} className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer">Cancel</button>
+            <button
+              type="button"
+              onClick={() => {
+                setPoModalOpen(false);
+                setEditingPurchaseOrder(null);
+              }}
+              className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer"
+            >
+              Cancel
+            </button>
             <button type="submit" className="px-5 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer">Confirm Purchase</button>
           </div>
         </form>
@@ -994,10 +1177,11 @@ export function ProcurementView({ section = 'mrp', onNavigateSection }) {
       >
         {grnModalPo && (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              confirmGoodsReceipt({ poId: grnModalPo.id, ...grnForm });
-              setGrnModalPo(null);
+              if (await confirmGoodsReceipt({ poId: grnModalPo.id, ...grnForm })) {
+                setGrnModalPo(null);
+              }
             }}
             className="space-y-4"
           >

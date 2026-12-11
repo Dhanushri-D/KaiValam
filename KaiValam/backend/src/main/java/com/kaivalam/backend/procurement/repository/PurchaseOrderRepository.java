@@ -10,6 +10,7 @@ public interface PurchaseOrderRepository extends MongoRepository<PurchaseOrder, 
     Optional<PurchaseOrder> findByPoCode(String poCode);
     List<PurchaseOrder> findBySupplierProfileIdOrderByCreatedAtDesc(String supplierProfileId);
     List<PurchaseOrder> findAllByOrderByCreatedAtDesc();
+    List<PurchaseOrder> findByCreatedByUserIdOrderByCreatedAtDesc(String createdByUserId);
     long countByStatusNotIn(List<String> statuses);
 }
 

@@ -260,15 +260,19 @@ export function ErpProvider({ children }) {
   const loadRoleData = useCallback(async () => {
     setLoadingData(true);
     try {
-      const [catRes, prodRes, pubArtRes] = await Promise.all([
-        erpApi.getCategories().catch(() => ({ data: { data: [] } })),
-        erpApi.getProducts({ page: 0, size: 60 }).catch(() => ({ data: { data: { content: [] } } })),
-        erpApi.getPublicArtisans().catch(() => ({ data: { data: [] } })),
-      ]);
-
-      const categories = (catRes.data?.data || []).map((c) => c.name);
-      const products = (prodRes.data?.data?.content || []).map(mapProduct);
-      const publicArtisans = (pubArtRes.data?.data || []).map(mapArtisan);
+      let categories = PRODUCT_CATEGORIES;
+      let products = [];
+      let publicArtisans = [];
+      if (!isAuthenticated || user?.role !== 'ARTISAN') {
+        const [catRes, prodRes, pubArtRes] = await Promise.all([
+          erpApi.getCategories().catch(() => ({ data: { data: [] } })),
+          erpApi.getProducts({ page: 0, size: 60 }).catch(() => ({ data: { data: { content: [] } } })),
+          erpApi.getPublicArtisans().catch(() => ({ data: { data: [] } })),
+        ]);
+        categories = (catRes.data?.data || []).map((c) => c.name);
+        products = (prodRes.data?.data?.content || []).map(mapProduct);
+        publicArtisans = (pubArtRes.data?.data || []).map(mapArtisan);
+      }
 
       if (!isAuthenticated || !user) {
         setNotifications([]);
@@ -281,17 +285,7 @@ export function ErpProvider({ children }) {
         return;
       }
 
-      const notifRes = await erpApi.getNotifications().catch(() => ({ data: { data: [] } }));
-      setNotifications(
-        (notifRes.data?.data || []).map((n) => ({
-          id: n.id,
-          title: n.title,
-          message: n.message,
-          time: n.createdAt ? new Date(n.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '',
-          unread: !n.read,
-          targetRoute: n.targetRoute,
-        }))
-      );
+      const notificationsRequest = erpApi.getNotifications().catch(() => ({ data: { data: [] } }));
 
       if (user.role === 'ADMIN') {
         const [
@@ -364,19 +358,20 @@ export function ErpProvider({ children }) {
         }));
       } else if (user.role === 'ARTISAN') {
         const [
-          meRes, myProdRes, ordRes, matRes, invRes, poRes, taskRes, qcRes, attRes, payRes, custReqRes,
+          meRes, ordRes, matRes, invRes, poRes, mrpRes, taskRes, qcRes, payRes, supRes, extRes, txRes,
         ] = await Promise.all([
           erpApi.getMyArtisanProfile().catch(() => ({ data: { data: null } })),
-          erpApi.getMyProducts().catch(() => ({ data: { data: [] } })),
           erpApi.getOrders({ page: 0, size: 50 }).catch(() => ({ data: { data: { content: [] } } })),
           erpApi.getMaterials().catch(() => ({ data: { data: [] } })),
           erpApi.getInventory().catch(() => ({ data: { data: [] } })),
           erpApi.getPurchaseOrders().catch(() => ({ data: { data: [] } })),
+          erpApi.getPurchaseRequests().catch(() => ({ data: { data: [] } })),
           erpApi.getProductionTasks().catch(() => ({ data: { data: [] } })),
           erpApi.getQualityInspections().catch(() => ({ data: { data: [] } })),
-          erpApi.getAttendance().catch(() => ({ data: { data: [] } })),
           erpApi.getPayments().catch(() => ({ data: { data: [] } })),
-          erpApi.getCustomRequests().catch(() => ({ data: { data: [] } })),
+          erpApi.getSuppliers().catch(() => ({ data: { data: [] } })),
+          erpApi.getExternalQuotes().catch(() => ({ data: { data: [] } })),
+          erpApi.getInventoryTransactions({ page: 0, size: 50 }).catch(() => ({ data: { data: { content: [] } } })),
         ]);
 
         const invByMat = {};
@@ -387,22 +382,31 @@ export function ErpProvider({ children }) {
         setState((prev) => ({
           ...prev,
           categories: categories.length ? categories : PRODUCT_CATEGORIES,
-          products: (myProdRes.data?.data || []).length ? (myProdRes.data?.data || []).map(mapProduct) : products,
-          artisans: myProfile ? [myProfile] : publicArtisans,
+          products: [],
+          artisans: myProfile ? [myProfile] : [],
           activeArtisanProfile: myProfile,
           rawMaterials,
           orders: (ordRes.data?.data?.content || []).map(mapOrder),
           purchaseOrders: (poRes.data?.data || []).map(mapPurchaseOrder),
+          mrpRequirements: mrpRes.data?.data || [],
+          suppliers: (supRes.data?.data || []).map((s) => ({
+            ...s,
+            name: s.businessName,
+            type: 'Registered',
+            location: s.villageOrCity,
+          })),
+          externalQuotes: extRes.data?.data || [],
+          stockTransactions: (txRes.data?.data?.content || []).map((tx) => ({
+            ...tx,
+            date: tx.createdAt ? tx.createdAt.slice(0, 16).replace('T', ' ') : '',
+            change: `${tx.quantityDelta > 0 ? '+' : ''}${tx.quantityDelta} ${tx.unit || ''}`,
+            reference: tx.referenceCode,
+          })),
           artisanTasks: (taskRes.data?.data || []).map(mapTask),
           qualityInspections: (qcRes.data?.data || []).map(mapInspection),
-          attendance: (attRes.data?.data || []).map((a) => ({
-            ...a,
-            artisanId: a.artisanProfileId,
-            date: a.attendanceDate,
-            status: prettifyStatus(a.status),
-          })),
+          attendance: [],
           payments: (payRes.data?.data || []).map(mapPayment),
-          customRequests: custReqRes.data?.data || [],
+          customRequests: [],
         }));
       } else if (user.role === 'SUPPLIER') {
         const [meRes, matRes, lstRes, poRes] = await Promise.all([
@@ -449,6 +453,17 @@ export function ErpProvider({ children }) {
           customRequests: reqRes.data?.data || [],
         }));
       }
+      const notifRes = await notificationsRequest;
+      setNotifications(
+        (notifRes.data?.data || []).map((n) => ({
+          id: n.id,
+          title: n.title,
+          message: n.message,
+          time: n.createdAt ? new Date(n.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '',
+          unread: !n.read,
+          targetRoute: n.targetRoute,
+        }))
+      );
     } finally {
       setLoadingData(false);
     }
@@ -527,6 +542,64 @@ export function ErpProvider({ children }) {
     setSelectedProductId(null);
   };
 
+  const deleteMaterial = async (materialId) => {
+    try {
+      await erpApi.deleteMaterial(materialId);
+      await loadRoleData();
+      pushToast('Material removed from your inventory');
+      return true;
+    } catch (err) {
+      handleApiError(err, 'Failed to remove material');
+      return false;
+    }
+  };
+
+  const addManualMrpRequirement = async (form) => {
+    try {
+      const material = state.rawMaterials.find((item) => item.id === form.materialId);
+      if (!material) {
+        throw new Error('Select one of your materials before adding a requirement.');
+      }
+      await erpApi.createPurchaseRequest({
+        productName: form.productName,
+        orderQty: Number(form.orderQty) || 1,
+        lines: [{
+          materialId: material.id,
+          materialCode: material.materialCode,
+          materialName: material.name,
+          unit: material.unit,
+          requiredQty: Number(form.requiredQty),
+        }],
+      });
+      await loadRoleData();
+      pushToast('Material requirement added');
+      return true;
+    } catch (err) {
+      handleApiError(err, 'Failed to add material requirement');
+      return false;
+    }
+  };
+
+  const updateMrpLineQty = async (requestId, materialId, requiredQty) => {
+    try {
+      await erpApi.updatePurchaseRequestLine(requestId, materialId, Number(requiredQty));
+      await loadRoleData();
+      pushToast('Material requirement updated');
+    } catch (err) {
+      handleApiError(err, 'Failed to update material requirement');
+    }
+  };
+
+  const deleteManualMrpRequirement = async (requestId) => {
+    try {
+      await erpApi.deletePurchaseRequest(requestId);
+      await loadRoleData();
+      pushToast('Material requirement deleted');
+    } catch (err) {
+      handleApiError(err, 'Failed to delete material requirement');
+    }
+  };
+
   const openProductDetail = (productId) => {
     setSelectedProductId(productId);
     setActiveStoreSlug(null);
@@ -547,6 +620,41 @@ export function ErpProvider({ children }) {
     } catch (err) {
       handleApiError(err, 'Failed to create order');
       return null;
+    }
+  };
+
+  const updateExternalSupplierQuote = async (quoteId, form) => {
+    try {
+      const res = await erpApi.updateExternalQuote(quoteId, {
+        supplierName: form.supplierName,
+        contactNumber: form.phone,
+        location: form.location,
+        materialId: form.materialId,
+        unitPrice: Number(form.unitPrice),
+        availableQty: Number(form.availableQty),
+        qualityGrade: form.qualityGrade,
+        deliveryCharge: Number(form.deliveryCharge || 0),
+        deliveryDays: Number(form.deliveryDays || 1),
+        notes: form.notes,
+      });
+      await loadRoleData();
+      pushToast(`Updated external quote from ${form.supplierName}`);
+      return res.data?.data;
+    } catch (err) {
+      handleApiError(err, 'Failed to update external quote');
+      return null;
+    }
+  };
+
+  const deleteExternalSupplierQuote = async (quoteId) => {
+    try {
+      await erpApi.deleteExternalQuote(quoteId);
+      await loadRoleData();
+      pushToast('External supplier quote deleted');
+      return true;
+    } catch (err) {
+      handleApiError(err, 'Failed to delete external quote');
+      return false;
     }
   };
 
@@ -630,7 +738,7 @@ export function ErpProvider({ children }) {
 
   const createPurchaseOrder = async (payload) => {
     try {
-      const res = await erpApi.createPurchaseOrder({
+      const request = {
         materialId: payload.materialId,
         supplierSourceType: payload.isOutsidePurchase || payload.supplierType === 'External' ? 'EXTERNAL' : 'REGISTERED',
         supplierProfileId: payload.supplierType === 'Registered' ? payload.supplierId : null,
@@ -640,13 +748,28 @@ export function ErpProvider({ children }) {
         deliveryCharge: Number(payload.deliveryCharge || 0),
         expectedDate: payload.expectedDate,
         notes: payload.notes,
-      });
+      };
+      const res = payload.id
+        ? await erpApi.updatePurchaseOrder(payload.id, request)
+        : await erpApi.createPurchaseOrder(request);
       await loadRoleData();
-      pushToast(`Purchase Order ${res.data?.data?.poCode || ''} created!`);
+      pushToast(`Purchase Order ${res.data?.data?.poCode || ''} ${payload.id ? 'updated' : 'created'}!`);
       return res.data?.data;
     } catch (err) {
       handleApiError(err, 'Failed to create purchase order');
       return null;
+    }
+  };
+
+  const deletePurchaseOrder = async (orderId) => {
+    try {
+      await erpApi.deletePurchaseOrder(orderId);
+      await loadRoleData();
+      pushToast('Purchase order deleted');
+      return true;
+    } catch (err) {
+      handleApiError(err, 'Failed to delete purchase order');
+      return false;
     }
   };
 
@@ -674,14 +797,16 @@ export function ErpProvider({ children }) {
       });
       await loadRoleData();
       pushToast(`Goods Receipt ${res.data?.data?.grnCode || ''} verified — accepted stock added!`);
+      return true;
     } catch (err) {
       handleApiError(err, 'Failed to confirm goods receipt');
+      return false;
     }
   };
 
   const saveMaterial = async (mat) => {
     try {
-      await erpApi.saveMaterial({
+      const res = await erpApi.saveMaterial({
         id: mat.id || null,
         name: mat.name,
         category: mat.category,
@@ -694,8 +819,10 @@ export function ErpProvider({ children }) {
       });
       await loadRoleData();
       pushToast(`Saved raw material "${mat.name}"`);
+      return res.data?.data || true;
     } catch (err) {
       handleApiError(err, 'Failed to save material');
+      return false;
     }
   };
 
@@ -711,8 +838,10 @@ export function ErpProvider({ children }) {
       });
       await loadRoleData();
       pushToast(`Inventory updated (${txType})`);
+      return true;
     } catch (err) {
       handleApiError(err, 'Inventory adjustment rejected');
+      return false;
     }
   };
 
@@ -1066,18 +1195,23 @@ export function ErpProvider({ children }) {
     createErpOrder,
     updateOrderStatus,
     saveCustomer,
-    addManualMrpRequirement: noopInfo('MRP'),
-    updateMrpLineQty: noopInfo('MRP'),
+    addManualMrpRequirement,
+    updateMrpLineQty,
+    deleteManualMrpRequirement,
     addExternalSupplierQuote,
+    updateExternalSupplierQuote,
+    deleteExternalSupplierQuote,
     updateSupplierQuote,
     addSupplierMaterialQuote,
     createPurchaseOrder,
+    deletePurchaseOrder,
     updateProcurementStatus,
     confirmGoodsReceipt,
     createBulkGroup,
     toggleBulkParticipantConfirm: noopInfo('Bulk'),
     executeBulkPurchase: noopInfo('Bulk'),
     saveMaterial,
+    deleteMaterial,
     adjustMaterialStock,
     createProductionBatch,
     reserveAndStartBatch,

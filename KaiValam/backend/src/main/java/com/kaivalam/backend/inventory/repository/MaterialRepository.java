@@ -9,6 +9,8 @@ import java.util.Optional;
 public interface MaterialRepository extends MongoRepository<Material, String> {
     Optional<Material> findByMaterialCode(String materialCode);
     Optional<Material> findByNameIgnoreCase(String name);
+    Optional<Material> findByNameIgnoreCaseAndCreatedByUserId(String name, String createdByUserId);
     List<Material> findByActiveTrue();
+    List<Material> findByCreatedByUserIdAndActiveTrue(String createdByUserId);
 }
 

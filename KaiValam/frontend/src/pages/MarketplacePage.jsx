@@ -392,7 +392,7 @@ export function MarketplacePage() {
                 <div className="lg:col-span-7 space-y-5">
                   <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-[#E7AE43] text-xs font-bold">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Multi-Vendor Handmade Marketplace & Digital Storefronts
+                    {t('marketplace:home.badge')}
                   </div>
                   <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
                     {t('marketplace:headline')}
@@ -442,9 +442,9 @@ export function MarketplacePage() {
               {/* Category Visual Cards */}
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-extrabold text-[#252525]">Browse Handmade Categories</h2>
+                  <h2 className="text-xl font-extrabold text-[#252525]">{t('marketplace:home.browseCategories')}</h2>
                   <button type="button" onClick={() => setMarketplaceNav('categories')} className="text-xs font-bold text-[#245B45] hover:underline cursor-pointer">
-                    All Categories →
+                    {t('marketplace:home.allCategories')}
                   </button>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
@@ -468,9 +468,9 @@ export function MarketplacePage() {
               {/* Featured Products */}
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xl font-extrabold text-[#252525]">Featured Handmade Creations</h2>
+                  <h2 className="text-xl font-extrabold text-[#252525]">{t('marketplace:home.featuredCreations')}</h2>
                   <button type="button" onClick={() => setMarketplaceNav('explore')} className="text-xs font-bold text-[#245B45] hover:underline cursor-pointer">
-                    Explore All ({publicProducts.length}) →
+                    {t('marketplace:home.exploreAll', { count: publicProducts.length })}
                   </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -482,11 +482,11 @@ export function MarketplacePage() {
               <section className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl font-extrabold text-[#252525]">Featured Small Businesses & Women Makers</h2>
-                    <p className="text-xs text-[#252525]/65">Each business has its own independent KaiValam digital storefront</p>
+                    <h2 className="text-xl font-extrabold text-[#252525]">{t('marketplace:home.featuredBusinesses')}</h2>
+                    <p className="text-xs text-[#252525]/65">{t('marketplace:home.businessDescription')}</p>
                   </div>
                   <button type="button" onClick={() => setMarketplaceNav('sellers')} className="text-xs font-bold text-[#245B45] hover:underline cursor-pointer">
-                    All Stores →
+                    {t('marketplace:home.allStores')}
                   </button>
                 </div>
 
@@ -518,7 +518,7 @@ export function MarketplacePage() {
                           onClick={() => openStorefront(seller.slug)}
                           className="px-3.5 py-1.5 rounded-xl bg-[#245B45] text-white text-xs font-bold shrink-0 cursor-pointer"
                         >
-                          Visit Store
+                          {t('marketplace:home.visitStore')}
                         </button>
                       </div>
                     </div>
@@ -530,9 +530,9 @@ export function MarketplacePage() {
               <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white rounded-3xl p-6 border border-[#245B45]/10 space-y-4">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-extrabold text-[#252525]">New Arrivals</h2>
+                    <h2 className="text-lg font-extrabold text-[#252525]">{t('marketplace:home.newArrivals')}</h2>
                     <button type="button" onClick={() => { setSortBy('newest'); setMarketplaceNav('explore'); }} className="text-xs font-bold text-[#245B45] cursor-pointer">
-                      See Latest →
+                      {t('marketplace:home.seeLatest')}
                     </button>
                   </div>
                   <div className="space-y-3">
@@ -560,10 +560,10 @@ export function MarketplacePage() {
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-extrabold text-[#252525] flex items-center gap-2">
                       <Sparkles className="w-5 h-5 text-[#245B45]" />
-                      Made-to-Order & Personalized Gifts
+                      {t('marketplace:home.madeToOrderSpotlight')}
                     </h2>
                     <button type="button" onClick={() => setMarketplaceNav('madeToOrder')} className="text-xs font-bold text-[#245B45] cursor-pointer">
-                      Request Custom →
+                      {t('marketplace:home.requestCustom')}
                     </button>
                   </div>
                   <div className="space-y-3">
@@ -579,7 +579,7 @@ export function MarketplacePage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-bold text-[#252525] truncate">{p.name}</div>
-                          <div className="text-[11px] text-[#8F6111] font-semibold">Custom colours, names & sizes • {p.prepTimeDays}</div>
+                          <div className="text-[11px] text-[#8F6111] font-semibold">{t('marketplace:home.customOptions')} • {p.prepTimeDays}</div>
                         </div>
                         <div className="text-sm font-extrabold text-[#245B45]">{formatINR(p.price)}</div>
                       </button>
@@ -593,13 +593,13 @@ export function MarketplacePage() {
                 <div className="lg:col-span-8 space-y-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#245B45]">
                     <HeartHandshake className="w-4 h-4 text-[#E7AE43]" />
-                    Support Local Home Entrepreneurs
+                    {t('marketplace:home.supportCreators')}
                   </div>
                   <h2 className="text-2xl font-extrabold text-[#252525]">
-                    Every Order Sustains an Independent Maker & Home Studio
+                    {t('marketplace:home.orderImpactTitle')}
                   </h2>
                   <p className="text-sm text-[#252525]/75 leading-relaxed">
-                    From women hand-wrapping silk thread bangles in Coimbatore to rural bamboo weavers in Pollachi and clay potters in Madurai — KaiValam gives every creator their own digital storefront and QR exhibition presence without middlemen or technical hurdles.
+                    {t('marketplace:home.orderImpactDescription')}
                   </p>
                 </div>
                 <div className="lg:col-span-4 flex flex-col gap-2.5">
@@ -609,14 +609,14 @@ export function MarketplacePage() {
                     className="w-full py-3 px-4 rounded-xl bg-[#245B45] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <CalendarDays className="w-4 h-4 text-[#E7AE43]" />
-                    Explore Craft Exhibitions & QR Stalls
+                    {t('marketplace:home.exploreExhibitions')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setOnboardingOpen(true)}
                     className="w-full py-3 px-4 rounded-xl bg-[#FFF8EB] border border-[#E7AE43] text-[#252525] text-xs font-bold cursor-pointer"
                   >
-                    Register Your Home Business Free
+                    {t('marketplace:home.registerBusiness')}
                   </button>
                 </div>
               </section>
@@ -626,8 +626,8 @@ export function MarketplacePage() {
           {marketplaceNav === 'explore' && (
             <section className="space-y-6">
               <div>
-                <h1 className="text-2xl font-extrabold text-[#252525]">Explore Handmade Products ({filteredProducts.length})</h1>
-                <p className="text-sm text-[#252525]/65">Filter by category, city, price, or ready-to-ship vs made-to-order</p>
+                <h1 className="text-2xl font-extrabold text-[#252525]">{t('marketplace:explore.title', { count: filteredProducts.length })}</h1>
+                <p className="text-sm text-[#252525]/65">{t('marketplace:explore.subtitle')}</p>
               </div>
 
               <div className="bg-white rounded-2xl p-4 border border-[#245B45]/10 shadow-xs space-y-3">
@@ -636,41 +636,45 @@ export function MarketplacePage() {
                     type="search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search craft or seller..."
+                    placeholder={t('marketplace:explore.searchPlaceholder')}
                     className="lg:col-span-2 px-3.5 py-2 rounded-xl bg-[#F8F6F0] border border-[#245B45]/15 text-sm"
                   />
                   <select aria-label="Filter category" value={catFilter} onChange={(e) => setCatFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#245B45]/15 text-xs font-semibold">
-                    <option value="All">All Categories</option>
+                    <option value="All">{t('marketplace:explore.allCategories')}</option>
                     {PRODUCT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <select aria-label="Filter city" value={cityFilter} onChange={(e) => setCityFilter(e.target.value)} className="px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#245B45]/15 text-xs font-semibold">
-                    {cities.map((c) => <option key={c} value={c}>{c === 'All' ? 'All Locations' : c}</option>)}
+                    {cities.map((c) => <option key={c} value={c}>{c === 'All' ? t('marketplace:explore.allLocations') : c}</option>)}
                   </select>
                   <select aria-label="Sort products" value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-3 py-2 rounded-xl bg-[#F8F6F0] border border-[#245B45]/15 text-xs font-semibold">
-                    <option value="popular">Sort: Popularity</option>
-                    <option value="newest">Sort: Newest</option>
-                    <option value="priceLow">Price: Low to High</option>
-                    <option value="priceHigh">Price: High to Low</option>
+                    <option value="popular">{t('marketplace:explore.sortPopular')}</option>
+                    <option value="newest">{t('marketplace:explore.sortNewest')}</option>
+                    <option value="priceLow">{t('marketplace:explore.priceLow')}</option>
+                    <option value="priceHigh">{t('marketplace:explore.priceHigh')}</option>
                   </select>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
                   <div className="flex gap-2">
-                    {['All', 'Ready to Ship', 'Made to Order'].map((ft) => (
+                    {[
+                      { value: 'All', label: t('marketplace:explore.all') },
+                      { value: 'Ready to Ship', label: t('marketplace:explore.readyToShip') },
+                      { value: 'Made to Order', label: t('marketplace:explore.madeToOrder') },
+                    ].map(({ value, label }) => (
                       <button
-                        key={ft}
+                        key={value}
                         type="button"
-                        onClick={() => setTypeFilter(ft)}
+                        onClick={() => setTypeFilter(value)}
                         className={`px-3 py-1 rounded-full font-bold cursor-pointer ${
-                          typeFilter === ft ? 'bg-[#245B45] text-white' : 'bg-[#F8F6F0]'
+                          typeFilter === value ? 'bg-[#245B45] text-white' : 'bg-[#F8F6F0]'
                         }`}
                       >
-                        {ft}
+                        {label}
                       </button>
                     ))}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold">Max Price: {formatINR(maxPrice)}</span>
+                    <span className="font-semibold">{t('marketplace:explore.maxPrice', { price: formatINR(maxPrice) })}</span>
                     <input type="range" min="300" max="5000" step="100" value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="accent-[#245B45]" />
                   </div>
                 </div>
@@ -685,8 +689,8 @@ export function MarketplacePage() {
           {marketplaceNav === 'categories' && (
             <section className="space-y-6">
               <div>
-                <h1 className="text-2xl font-extrabold text-[#252525]">All Craft Categories</h1>
-                <p className="text-sm text-[#252525]/65">Select a craft tradition to explore handmade listings</p>
+                <h1 className="text-2xl font-extrabold text-[#252525]">{t('marketplace:categoriesPage.title')}</h1>
+                <p className="text-sm text-[#252525]/65">{t('marketplace:categoriesPage.subtitle')}</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
                 {PRODUCT_CATEGORIES.map((cat, idx) => {
@@ -704,7 +708,7 @@ export function MarketplacePage() {
                       <CategoryImage category={cat} className="w-full h-36" />
                       <div className="p-4 flex items-center justify-between">
                         <span className="text-sm font-bold text-[#252525]">{cat}</span>
-                        <span className="text-xs font-bold text-[#245B45]">{count} items</span>
+                        <span className="text-xs font-bold text-[#245B45]">{t('marketplace:categoriesPage.items', { count })}</span>
                       </div>
                     </button>
                   );
@@ -717,11 +721,11 @@ export function MarketplacePage() {
             <section className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-extrabold text-[#252525]">Discover Verified Sellers & Digital Storefronts</h1>
-                  <p className="text-sm text-[#252525]/65">Visit any independent creator’s personalized KaiValam store website</p>
+                  <h1 className="text-2xl font-extrabold text-[#252525]">{t('marketplace:sellersPage.title')}</h1>
+                  <p className="text-sm text-[#252525]/65">{t('marketplace:sellersPage.subtitle')}</p>
                 </div>
                 <button type="button" onClick={() => setOnboardingOpen(true)} className="px-4 py-2.5 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer self-start">
-                  + Launch Your Store
+                  {t('marketplace:sellersPage.launchStore')}
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -741,7 +745,7 @@ export function MarketplacePage() {
                     <div className="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-mono text-[#245B45] truncate">{s.storeUrl}</span>
                       <button type="button" onClick={() => openStorefront(s.slug)} className="px-4 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer shrink-0">
-                        Open Storefront
+                        {t('marketplace:sellersPage.openStorefront')}
                       </button>
                     </div>
                   </div>
@@ -753,8 +757,8 @@ export function MarketplacePage() {
           {marketplaceNav === 'madeToOrder' && (
             <section className="space-y-8">
               <div>
-                <h1 className="text-2xl font-extrabold text-[#252525]">Made-to-Order & Personalized Creations</h1>
-                <p className="text-sm text-[#252525]/65">Request custom thread shades, personalized nameplates, bridal Aari work, or bulk return-gift hampers</p>
+                <h1 className="text-2xl font-extrabold text-[#252525]">{t('marketplace:madeToOrderPage.title')}</h1>
+                <p className="text-sm text-[#252525]/65">{t('marketplace:madeToOrderPage.subtitle')}</p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

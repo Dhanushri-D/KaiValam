@@ -3,6 +3,57 @@
   "subheading": "Explore authentic handmade products crafted by village artisan clusters and home-based entrepreneurs across India.",
   "exploreCta": "Explore Products",
   "sellerCta": "Register Artisan Store",
+  "home": {
+    "badge": "Multi-Vendor Handmade Marketplace & Digital Storefronts",
+    "browseCategories": "Browse Handmade Categories",
+    "allCategories": "All Categories →",
+    "featuredCreations": "Featured Handmade Creations",
+    "exploreAll": "Explore All ({{count}}) →",
+    "featuredBusinesses": "Featured Small Businesses & Women Makers",
+    "businessDescription": "Each business has its own independent KaiValam digital storefront",
+    "allStores": "All Stores →",
+    "visitStore": "Visit Store",
+    "newArrivals": "New Arrivals",
+    "seeLatest": "See Latest →",
+    "madeToOrderSpotlight": "Made-to-Order & Personalized Gifts",
+    "requestCustom": "Request Custom →",
+    "customOptions": "Custom colours, names & sizes",
+    "supportCreators": "Support Local Home Entrepreneurs",
+    "orderImpactTitle": "Every Order Sustains an Independent Maker & Home Studio",
+    "orderImpactDescription": "From women hand-wrapping silk thread bangles in Coimbatore to rural bamboo weavers in Pollachi and clay potters in Madurai — KaiValam gives every creator their own digital storefront and QR exhibition presence without middlemen or technical hurdles.",
+    "exploreExhibitions": "Explore Craft Exhibitions & QR Stalls",
+    "registerBusiness": "Register Your Home Business Free"
+  },
+  "explore": {
+    "title": "Explore Handmade Products ({{count}})",
+    "subtitle": "Filter by category, city, price, or ready-to-ship vs made-to-order",
+    "searchPlaceholder": "Search craft or seller...",
+    "allCategories": "All Categories",
+    "allLocations": "All Locations",
+    "sortPopular": "Sort: Popularity",
+    "sortNewest": "Sort: Newest",
+    "priceLow": "Price: Low to High",
+    "priceHigh": "Price: High to Low",
+    "all": "All",
+    "readyToShip": "Ready to Ship",
+    "madeToOrder": "Made to Order",
+    "maxPrice": "Max Price: {{price}}"
+  },
+  "categoriesPage": {
+    "title": "All Craft Categories",
+    "subtitle": "Select a craft tradition to explore handmade listings",
+    "items": "{{count}} items"
+  },
+  "sellersPage": {
+    "title": "Discover Verified Sellers & Digital Storefronts",
+    "subtitle": "Visit any independent creator’s personalized KaiValam store website",
+    "launchStore": "+ Launch Your Store",
+    "openStorefront": "Open Storefront"
+  },
+  "madeToOrderPage": {
+    "title": "Made-to-Order & Personalized Creations",
+    "subtitle": "Request custom thread shades, personalized nameplates, bridal Aari work, or bulk return-gift hampers"
+  },
   "filters": {
     "searchPlaceholder": "Search bangles, Aari work, crochet, pottery, artisans...",
     "category": "Category",

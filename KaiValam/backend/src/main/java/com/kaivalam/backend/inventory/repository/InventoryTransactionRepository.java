@@ -10,7 +10,9 @@ import java.util.Optional;
 
 public interface InventoryTransactionRepository extends MongoRepository<InventoryTransaction, String> {
     Page<InventoryTransaction> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    Page<InventoryTransaction> findByMaterialIdInOrderByCreatedAtDesc(List<String> materialIds, Pageable pageable);
     List<InventoryTransaction> findByMaterialIdOrderByCreatedAtDesc(String materialId);
+    List<InventoryTransaction> findByMaterialIdInOrderByCreatedAtDesc(List<String> materialIds);
     Optional<InventoryTransaction> findByIdempotencyKey(String idempotencyKey);
 }
 

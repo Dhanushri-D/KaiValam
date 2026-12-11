@@ -2,6 +2,7 @@ package com.kaivalam.backend.inventory.service;
 
 import com.kaivalam.backend.common.exception.BadRequestException;
 import com.kaivalam.backend.common.exception.ConflictException;
+import com.kaivalam.backend.common.exception.ForbiddenException;
 import com.kaivalam.backend.common.exception.ResourceNotFoundException;
 import com.kaivalam.backend.common.util.CodeGenerator;
 import com.kaivalam.backend.common.util.SecurityUtils;
@@ -41,8 +42,10 @@ public class InventoryService {
             String preferredSupplierName,
             double initialStockQty
     ) {
+        UserPrincipal current = SecurityUtils.requireCurrentUser();
         if (id == null || id.isBlank()) {
-            if (materialRepository.findByNameIgnoreCase(name.trim()).isPresent()) {
+            String ownerId = current.getRole() == Role.ARTISAN ? current.getId() : null;
+            if (materialRepository.findByNameIgnoreCaseAndCreatedByUserId(name.trim(), ownerId).isPresent()) {
                 throw new ConflictException("Material with name '" + name + "' already exists.");
             }
             String code = CodeGenerator.nextCode("MAT");
@@ -55,6 +58,7 @@ public class InventoryService {
                     .storageLocation(storageLocation)
                     .avgPurchasePrice(avgPurchasePrice != null ? avgPurchasePrice : BigDecimal.ZERO)
                     .preferredSupplierName(preferredSupplierName)
+                    .createdByUserId(current.getRole() == Role.ARTISAN ? current.getId() : null)
                     .active(true)
                     .build());
 
@@ -71,7 +75,6 @@ public class InventoryService {
                     .build());
 
             if (initialStockQty > 0) {
-                UserPrincipal current = SecurityUtils.requireCurrentUser();
                 transactionRepository.save(InventoryTransaction.builder()
                         .transactionCode(CodeGenerator.nextCode("TXN"))
                         .inventoryItemId(item.getId())
@@ -94,6 +97,7 @@ public class InventoryService {
 
         Material existing = materialRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Material not found."));
+        requireOwnerAccess(existing, current);
         existing.setName(name.trim());
         existing.setCategory(category.trim());
         existing.setUnit(unit.trim());
@@ -104,6 +108,31 @@ public class InventoryService {
         Material saved = materialRepository.save(existing);
 
         inventoryItemRepository.findByMaterialId(saved.getId()).ifPresent(item -> {
+            double requestedQty = Math.max(0, initialStockQty);
+            if (requestedQty < item.getReservedQty()) {
+                throw new BadRequestException("Available stock cannot be lower than reserved production stock.");
+            }
+            double delta = round2(requestedQty - item.getAvailableQty());
+            if (delta != 0) {
+                item.setAvailableQty(requestedQty);
+                InventoryItem updatedItem = inventoryItemRepository.save(item);
+                transactionRepository.save(InventoryTransaction.builder()
+                        .transactionCode(CodeGenerator.nextCode("TXN"))
+                        .inventoryItemId(updatedItem.getId())
+                        .materialId(saved.getId())
+                        .materialCode(saved.getMaterialCode())
+                        .materialName(saved.getName())
+                        .unit(saved.getUnit())
+                        .type("AUTHORIZED_ADJUSTMENT")
+                        .quantityDelta(delta)
+                        .reservedDelta(0.0)
+                        .balanceAfter(updatedItem.getAvailableQty())
+                        .referenceType("MANUAL")
+                        .referenceCode("MATERIAL_EDIT")
+                        .performedByUserId(current.getId())
+                        .note("Available stock changed while editing material")
+                        .build());
+            }
             item.setMaterialName(saved.getName());
             item.setUnit(saved.getUnit());
             item.setReorderLevel(saved.getMinStockLevel());
@@ -112,6 +141,15 @@ public class InventoryService {
         });
 
         return saved;
+    }
+
+    public void deleteMaterial(String materialId) {
+        Material material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new ResourceNotFoundException("Material not found."));
+        UserPrincipal current = SecurityUtils.requireCurrentUser();
+        requireOwnerAccess(material, current);
+        material.setActive(false);
+        materialRepository.save(material);
     }
 
     public InventoryItem adjustStock(
@@ -126,15 +164,20 @@ public class InventoryService {
         if (quantity <= 0) {
             throw new BadRequestException("Quantity must be greater than zero.");
         }
+        UserPrincipal current = SecurityUtils.requireCurrentUser();
+        Material material = materialRepository.findById(materialId)
+                .orElseThrow(() -> new ResourceNotFoundException("Material not found."));
+        requireOwnerAccess(material, current);
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
             var existingTx = transactionRepository.findByIdempotencyKey(idempotencyKey.trim());
             if (existingTx.isPresent()) {
+                if (!materialId.equals(existingTx.get().getMaterialId())) {
+                    throw new BadRequestException("The idempotency key was already used for another material.");
+                }
                 return inventoryItemRepository.findByMaterialId(materialId)
                         .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found."));
             }
         }
-
-        UserPrincipal current = SecurityUtils.requireCurrentUser();
         InventoryItem item = inventoryItemRepository.findByMaterialId(materialId)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory item not found for material."));
 
@@ -196,6 +239,13 @@ public class InventoryService {
         return inventoryItemRepository.findAll().stream()
                 .filter(i -> i.getUsableQty() <= i.getReorderLevel())
                 .toList();
+    }
+
+    private void requireOwnerAccess(Material material, UserPrincipal current) {
+        if (current.getRole() == Role.ARTISAN
+                && !current.getId().equals(material.getCreatedByUserId())) {
+            throw new ForbiddenException("You can only manage materials in your own inventory.");
+        }
     }
 
     private double round2(double v) {

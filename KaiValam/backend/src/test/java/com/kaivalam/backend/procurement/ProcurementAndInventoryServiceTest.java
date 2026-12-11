@@ -2,6 +2,7 @@ package com.kaivalam.backend.procurement;
 
 import com.kaivalam.backend.audit.service.AuditService;
 import com.kaivalam.backend.common.exception.BadRequestException;
+import com.kaivalam.backend.common.exception.ForbiddenException;
 import com.kaivalam.backend.inventory.model.InventoryItem;
 import com.kaivalam.backend.inventory.model.Material;
 import com.kaivalam.backend.inventory.repository.InventoryItemRepository;
@@ -96,6 +97,9 @@ class ProcurementAndInventoryServiceTest {
 
     @Test
     void comparesRegisteredAndExternalSupplierQuotesByTotalLandedCost() {
+        when(materialRepository.findById("mat-1")).thenReturn(Optional.of(
+                Material.builder().id("mat-1").name("Woollen Thread").build()
+        ));
         SupplierMaterialListing reg = SupplierMaterialListing.builder()
                 .id("lst-1").listingCode("LST-01").supplierProfileId("sup-1")
                 .supplierNameSnapshot("Cauvery Yarns").supplierLocationSnapshot("Erode")
@@ -165,6 +169,9 @@ class ProcurementAndInventoryServiceTest {
 
     @Test
     void inventoryPreventsNegativeStockWithoutAdminOverride() {
+        when(materialRepository.findById("mat-1")).thenReturn(Optional.of(
+                Material.builder().id("mat-1").name("Woollen Thread").build()
+        ));
         InventoryItem inv = InventoryItem.builder()
                 .id("inv-1").materialId("mat-1").materialCode("MAT-01").materialName("Woollen Thread")
                 .unit("kg").availableQty(3.0).reservedQty(1.0).reorderLevel(5.0).build();
@@ -174,5 +181,27 @@ class ProcurementAndInventoryServiceTest {
                 "mat-1", "CONSUMED", 5.0, "REF-1", "Over consume", false, null
         )).isInstanceOf(BadRequestException.class)
                 .hasMessageContaining("Negative inventory");
+    }
+
+    @Test
+    void artisanCannotCreatePurchaseOrderForAnotherArtisansMaterial() {
+        User artisan = User.builder()
+        .id("artisan-1").email("artisan@kaivalam.in").phone("+919000000001")
+        .fullName("Test Artisan").passwordHash("hash")
+        .role(Role.ARTISAN).status(AccountStatus.ACTIVE).build();
+        UserPrincipal principal = new UserPrincipal(artisan);
+        SecurityContextHolder.getContext().setAuthentication(
+        new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities())
+        );
+        when(materialRepository.findById("mat-1")).thenReturn(Optional.of(
+        Material.builder().id("mat-1").name("Woollen Thread").createdByUserId("artisan-2").build()
+        ));
+
+        assertThatThrownBy(() -> procurementService.createPurchaseOrder(
+        "mat-1", "EXTERNAL", null, null, "Local Supplier", null,
+        2.0, new BigDecimal("100.00"), BigDecimal.ZERO, LocalDate.now(), null
+        )).isInstanceOf(ForbiddenException.class)
+        .hasMessageContaining("own inventory");
+        verify(purchaseOrderRepository, never()).save(any(PurchaseOrder.class));
     }
 }

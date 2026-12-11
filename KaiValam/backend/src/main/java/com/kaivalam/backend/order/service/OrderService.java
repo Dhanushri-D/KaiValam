@@ -189,7 +189,8 @@ public class OrderService {
                     .orderQty(totalQty)
                     .lines(mrpLines)
                     .status(hasShortage ? "SHORTAGE_DETECTED" : "READY")
-                    .createdByUserId(current.getId())
+                    .createdByUserId(assignedArtisan != null && assignedArtisan.getUserId() != null
+                            ? assignedArtisan.getUserId() : current.getId())
                     .build());
         }
 

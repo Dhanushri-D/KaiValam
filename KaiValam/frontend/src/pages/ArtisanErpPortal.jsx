@@ -4,14 +4,11 @@ import {
   ShoppingBag,
   ClipboardList,
   Users,
-  Scale,
   Truck,
   Boxes,
   CheckSquare,
   History,
-  CalendarCheck,
   IndianRupee,
-  Store,
   AlertTriangle,
   CheckCircle2,
   ShieldCheck,
@@ -24,8 +21,6 @@ import { StatusBadge } from '../components/StatusBadge';
 import { ProfileImage, ProductImage } from '../components/AppImages';
 import { ProcurementView } from './erp/ProcurementView';
 import { InventoryView } from './erp/InventoryView';
-import { MyDigitalStoreView } from './seller/MyDigitalStoreView';
-import { SellerQrStoreView, SellerExhibitionsView } from './seller/SellerBusinessView';
 
 export function ArtisanErpPortal() {
   const {
@@ -34,7 +29,6 @@ export function ArtisanErpPortal() {
     artisanNav,
     setArtisanNav,
     updateArtisanTask,
-    markAttendance,
   } = useErp();
   const { t, i18n } = useTranslation(['artisan', 'common', 'quality', 'payments']);
   const isTa = i18n.language === 'ta';
@@ -43,21 +37,16 @@ export function ArtisanErpPortal() {
   const myTasks = state.artisanTasks.filter((tk) => tk.artisanId === currentArtisan.id);
   const myQc = state.qualityInspections.filter((q) => q.artisanId === currentArtisan.id);
   const myPayments = state.payments.filter((p) => p.artisanId === currentArtisan.id);
-  const myAttendance = state.attendance.filter((a) => a.artisanId === currentArtisan.id);
-
   const navItems = [
     { key: 'dashboard', label: t('artisan:nav.dashboard'), icon: LayoutDashboard },
     { key: 'orders', label: t('artisan:nav.orders'), icon: ShoppingBag },
     { key: 'mrp', label: t('artisan:nav.mrp'), icon: ClipboardList },
     { key: 'suppliers', label: t('artisan:nav.suppliers'), icon: Users },
-    { key: 'comparison', label: t('artisan:nav.comparison'), icon: Scale },
     { key: 'procurement', label: t('artisan:nav.procurement'), icon: Truck },
     { key: 'inventory', label: t('artisan:nav.inventory'), icon: Boxes },
     { key: 'tasks', label: t('artisan:nav.tasks'), icon: CheckSquare },
     { key: 'workHistory', label: t('artisan:nav.workHistory'), icon: History },
-    { key: 'attendance', label: t('artisan:nav.attendance'), icon: CalendarCheck },
     { key: 'payments', label: t('artisan:nav.payments'), icon: IndianRupee },
-    { key: 'digitalStore', label: t('artisan:nav.digitalStore'), icon: Store, dividerBefore: true },
   ];
 
   const totalEarned = myPayments.reduce((s, p) => s + p.grossEarnings, 0);
@@ -91,11 +80,8 @@ export function ArtisanErpPortal() {
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setArtisanNav('comparison')} className="px-4 py-2 rounded-xl bg-[#E7AE43] text-[#252525] text-xs font-extrabold cursor-pointer">
-                  {t('artisan:nav.comparison')}
-                </button>
-                <button type="button" onClick={() => setArtisanNav('digitalStore')} className="px-4 py-2 rounded-xl bg-white/15 text-white text-xs font-bold cursor-pointer">
-                  {t('artisan:nav.digitalStore')}
+                <button type="button" onClick={() => setArtisanNav('mrp')} className="px-4 py-2 rounded-xl bg-[#E7AE43] text-[#252525] text-xs font-extrabold cursor-pointer">
+                  {t('artisan:nav.mrp')}
                 </button>
               </div>
             </div>
@@ -192,12 +178,11 @@ export function ArtisanErpPortal() {
 
       case 'mrp':
       case 'suppliers':
-      case 'comparison':
       case 'procurement':
-        return <ProcurementView section={artisanNav} onNavigateSection={setArtisanNav} />;
+        return <ProcurementView section={artisanNav} onNavigateSection={setArtisanNav} artisanMode />;
 
       case 'inventory':
-        return <InventoryView onProcureMaterial={() => setArtisanNav('comparison')} />;
+        return <InventoryView onProcureMaterial={() => setArtisanNav('suppliers')} />;
 
       case 'tasks':
         return (
@@ -312,42 +297,6 @@ export function ArtisanErpPortal() {
           </div>
         );
 
-      case 'attendance':
-        return (
-          <div className="space-y-4 max-w-2xl">
-            <h1 className="text-2xl font-extrabold">{t('artisan:attendance.title')}</h1>
-            <div className="bg-white rounded-2xl p-5 border border-[#245B45]/10 space-y-3 text-xs">
-              <div className="flex flex-wrap justify-between items-center gap-2">
-                <span className="font-bold">{new Date().toISOString().slice(0, 10)}</span>
-                <div className="flex gap-2">
-                  {[
-                    { code: 'Present', label: t('common:status.PRESENT') },
-                    { code: 'Half-Day', label: t('common:status.HALF_DAY') },
-                    { code: 'Leave', label: t('common:status.LEAVE') },
-                  ].map((st) => (
-                    <button
-                      key={st.code}
-                      type="button"
-                      onClick={() => markAttendance({ artisanId: currentArtisan.id, date: new Date().toISOString().slice(0, 10), status: st.code })}
-                      className="px-3 py-1.5 rounded-lg bg-[#245B45] text-white font-bold cursor-pointer"
-                    >
-                      {st.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="space-y-2 pt-2">
-                {myAttendance.map((a) => (
-                  <div key={a.id} className="p-2.5 rounded-xl bg-[#F8F6F0] flex justify-between">
-                    <span className="font-semibold">{formatDate(a.date)}</span>
-                    <StatusBadge status={a.status} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        );
-
       case 'payments':
         return (
           <div className="space-y-5">
@@ -374,15 +323,6 @@ export function ArtisanErpPortal() {
                 </div>
               ))}
             </div>
-          </div>
-        );
-
-      case 'digitalStore':
-        return (
-          <div className="space-y-10">
-            <MyDigitalStoreView />
-            <SellerQrStoreView />
-            <SellerExhibitionsView />
           </div>
         );
 

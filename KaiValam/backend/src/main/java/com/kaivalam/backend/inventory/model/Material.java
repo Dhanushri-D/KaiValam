@@ -8,6 +8,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 import org.springframework.data.mongodb.core.mapping.FieldType;
@@ -20,6 +21,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Document(collection = "materials")
+@CompoundIndex(name = "idx_material_owner_name", def = "{'createdByUserId': 1, 'name': 1}", unique = true)
 public class Material {
 
     @Id
@@ -28,7 +30,7 @@ public class Material {
     @Indexed(unique = true)
     private String materialCode;
 
-    @Indexed(unique = true)
+    @Indexed
     private String name;
 
     private String category;
@@ -42,6 +44,7 @@ public class Material {
     private String preferredSupplierName;
 
     private String imageUrl;
+    private String createdByUserId;
 
     @Builder.Default
     private boolean active = true;

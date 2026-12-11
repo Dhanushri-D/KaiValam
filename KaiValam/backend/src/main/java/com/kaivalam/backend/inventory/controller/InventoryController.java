@@ -3,6 +3,7 @@ package com.kaivalam.backend.inventory.controller;
 import com.kaivalam.backend.common.constants.AppConstants;
 import com.kaivalam.backend.common.response.ApiResponse;
 import com.kaivalam.backend.common.response.PageResponse;
+import com.kaivalam.backend.common.util.SecurityUtils;
 import com.kaivalam.backend.inventory.model.InventoryItem;
 import com.kaivalam.backend.inventory.model.InventoryTransaction;
 import com.kaivalam.backend.inventory.model.Material;
@@ -10,6 +11,8 @@ import com.kaivalam.backend.inventory.repository.InventoryItemRepository;
 import com.kaivalam.backend.inventory.repository.InventoryTransactionRepository;
 import com.kaivalam.backend.inventory.repository.MaterialRepository;
 import com.kaivalam.backend.inventory.service.InventoryService;
+import com.kaivalam.backend.security.UserPrincipal;
+import com.kaivalam.backend.user.model.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -41,13 +44,17 @@ public class InventoryController {
     @PreAuthorize("hasAnyRole('ADMIN','ARTISAN','SUPPLIER')")
     @Operation(summary = "List active raw materials")
     public ApiResponse<List<Material>> listMaterials() {
+        UserPrincipal current = SecurityUtils.requireCurrentUser();
+        if (current.getRole() == Role.ARTISAN) {
+            return ApiResponse.ok(materialRepository.findByCreatedByUserIdAndActiveTrue(current.getId()));
+        }
         return ApiResponse.ok(materialRepository.findByActiveTrue());
     }
 
     @PostMapping("/materials")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Create or update raw material definition (Admin only)")
+    @PreAuthorize("hasAnyRole('ADMIN','ARTISAN')")
+    @Operation(summary = "Create or update an owned raw material definition")
     public ApiResponse<Material> saveMaterial(@Valid @RequestBody SaveMaterialRequest req) {
         Material saved = inventoryService.createOrUpdateMaterial(
                 req.getId(), req.getName(), req.getCategory(), req.getUnit(),
@@ -57,10 +64,26 @@ public class InventoryController {
         return ApiResponse.ok("Material saved", saved);
     }
 
+    @DeleteMapping("/materials/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN','ARTISAN')")
+    @Operation(summary = "Archive a raw material")
+    public ApiResponse<Void> deleteMaterial(@PathVariable String id) {
+        inventoryService.deleteMaterial(id);
+        return ApiResponse.ok("Material removed", null);
+    }
+
     @GetMapping("/inventory")
     @PreAuthorize("hasAnyRole('ADMIN','ARTISAN')")
     @Operation(summary = "List inventory stock items (available, reserved, usable)")
     public ApiResponse<List<InventoryItem>> listInventory() {
+        UserPrincipal current = SecurityUtils.requireCurrentUser();
+        if (current.getRole() == Role.ARTISAN) {
+            List<String> materialIds = materialRepository.findByCreatedByUserIdAndActiveTrue(current.getId())
+                    .stream().map(Material::getId).toList();
+            return ApiResponse.ok(materialIds.isEmpty()
+                    ? List.of()
+                    : inventoryItemRepository.findByMaterialIdIn(materialIds));
+        }
         return ApiResponse.ok(inventoryItemRepository.findAll());
     }
 
@@ -68,12 +91,14 @@ public class InventoryController {
     @PreAuthorize("hasAnyRole('ADMIN','ARTISAN')")
     @Operation(summary = "List materials at or below reorder threshold")
     public ApiResponse<List<InventoryItem>> listLowStock() {
-        return ApiResponse.ok(inventoryService.listLowStock());
+        return ApiResponse.ok(listInventory().getData().stream()
+                .filter(item -> item.getUsableQty() <= item.getReorderLevel())
+                .toList());
     }
 
     @PostMapping("/inventory/adjust")
-    @PreAuthorize("hasRole('ADMIN')")
-    @Operation(summary = "Record stock adjustment or material issue/return (Admin only)")
+    @PreAuthorize("hasAnyRole('ADMIN','ARTISAN')")
+    @Operation(summary = "Record stock adjustment or material issue/return for owned materials")
     public ApiResponse<InventoryItem> adjustStock(@Valid @RequestBody AdjustStockRequest req) {
         InventoryItem updated = inventoryService.adjustStock(
                 req.getMaterialId(), req.getTxType(), req.getQuantity(),
@@ -90,8 +115,18 @@ public class InventoryController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "40") int size
     ) {
+        UserPrincipal current = SecurityUtils.requireCurrentUser();
+        PageRequest request = PageRequest.of(Math.max(0, page), Math.min(100, size));
+        if (current.getRole() == Role.ARTISAN) {
+            List<String> materialIds = materialRepository.findByCreatedByUserIdAndActiveTrue(current.getId())
+                    .stream().map(Material::getId).toList();
+            if (materialIds.isEmpty()) return ApiResponse.ok(PageResponse.from(org.springframework.data.domain.Page.empty(request)));
+            return ApiResponse.ok(PageResponse.from(
+                    transactionRepository.findByMaterialIdInOrderByCreatedAtDesc(materialIds, request)
+            ));
+        }
         return ApiResponse.ok(PageResponse.from(
-                transactionRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(Math.max(0, page), Math.min(100, size)))
+                transactionRepository.findAllByOrderByCreatedAtDesc(request)
         ));
     }
 

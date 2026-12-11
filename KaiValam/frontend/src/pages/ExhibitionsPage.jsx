@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   MapPin,
   Calendar,
@@ -16,6 +17,7 @@ import { Modal } from '../components/Modal';
 import { StatusBadge } from '../components/StatusBadge';
 
 export function ExhibitionsPage() {
+  const { t } = useTranslation('exhibitions');
   const {
     state,
     sellers,
@@ -40,6 +42,7 @@ export function ExhibitionsPage() {
 
   const activeExhibition =
     state.exhibitions.find((e) => e.id === selectedExId) || state.exhibitions[0];
+  const journeySteps = t('journey', { returnObjects: true });
 
   const participatingStalls = state.stallApplications.filter(
     (a) => a.exhibitionId === activeExhibition?.id && a.status === 'Approved'
@@ -67,13 +70,13 @@ export function ExhibitionsPage() {
         <div className="space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#E7AE43] text-xs font-bold">
             <QrCode className="w-3.5 h-3.5" />
-            Offline Exhibition Stalls × Online Digital Storefronts
+            {t('badge')}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Exhibitions & Craft Fairs — Scan Stall QR, Shop Forever
+            {t('title')}
           </h1>
           <p className="text-sm text-[#FFF8EB]/85">
-            Discover upcoming handmade exhibitions across Tamil Nadu, explore participating digital stall profiles, scan stall QR codes, and connect directly with home-based makers.
+            {t('description')}
           </p>
         </div>
 
@@ -84,7 +87,7 @@ export function ExhibitionsPage() {
             className="px-4 py-2.5 rounded-xl bg-[#E7AE43] hover:bg-[#d89e32] text-[#252525] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Organizer: Create Exhibition
+            {t('organizerCreate')}
           </button>
           <button
             type="button"
@@ -95,7 +98,7 @@ export function ExhibitionsPage() {
             className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Store className="w-4 h-4 text-[#E7AE43]" />
-            Seller: Apply for Stall
+            {t('sellerApply')}
           </button>
         </div>
       </section>
@@ -104,17 +107,10 @@ export function ExhibitionsPage() {
       <section className="bg-[#FFF8EB] border border-[#E7AE43]/50 rounded-2xl p-5">
         <div className="text-xs font-extrabold uppercase tracking-wider text-[#8F6111] mb-3 flex items-center gap-1.5">
           <Sparkles className="w-4 h-4" />
-          Offline-to-Online Customer Journey
+          {t('journeyTitle')}
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
-          {[
-            '1. Visit Craft Fair Stall',
-            '2. Scan Seller Stall QR',
-            '3. Digital Store Opens',
-            '4. Browse Full Catalogue',
-            '5. Order Online / Custom',
-            '6. Reorder After Fair',
-          ].map((step) => (
+          {journeySteps.map((step) => (
             <div key={step} className="p-3 rounded-xl bg-white border border-[#245B45]/10 font-bold text-[#245B45] text-center">
               {step}
             </div>
@@ -124,7 +120,7 @@ export function ExhibitionsPage() {
 
       {/* Upcoming Exhibitions Selector */}
       <section className="space-y-4">
-        <h2 className="text-xl font-extrabold text-[#252525]">Upcoming Craft Exhibitions ({state.exhibitions.length})</h2>
+        <h2 className="text-xl font-extrabold text-[#252525]">{t('upcoming', { count: state.exhibitions.length })}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {state.exhibitions.map((ex) => {
             const count = state.stallApplications.filter(
@@ -159,8 +155,8 @@ export function ExhibitionsPage() {
                   </div>
                 </div>
                 <div className="px-4 py-3 bg-[#F8F6F0] flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#245B45]">{count} Digital Stalls Active</span>
-                  <span className="text-[#8F6111]">{isSelected ? 'Viewing Stalls ↓' : 'View Stalls →'}</span>
+                  <span className="text-[#245B45]">{count} {t('digitalStallsActive')}</span>
+                  <span className="text-[#8F6111]">{isSelected ? t('viewingStalls') : t('viewStalls')}</span>
                 </div>
               </div>
             );
@@ -175,17 +171,17 @@ export function ExhibitionsPage() {
             <div>
               <StatusBadge status="Published" />
               <h2 className="text-xl font-extrabold text-[#252525] mt-1">
-                {activeExhibition.name} — Digital Stall Directory
+                {activeExhibition.name} — {t('directory')}
               </h2>
               <p className="text-xs text-[#252525]/65">
-                Scan any stall’s QR code or click Open to jump directly into that maker’s independent storefront
+                {t('directoryDescription')}
               </p>
             </div>
           </div>
 
           {participatingStalls.length === 0 ? (
             <div className="p-8 text-center text-sm text-[#252525]/60">
-              Stall applications are open for this exhibition! Switch to Seller Portal → Exhibitions & Stalls to apply.
+              {t('applicationsOpen')}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -215,7 +211,7 @@ export function ExhibitionsPage() {
                       className="w-full py-2 rounded-xl bg-[#245B45] hover:bg-[#1A4433] text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-[#E7AE43]" />
-                      Simulate QR Scan → Visit Store
+                      {t('simulateQr')}
                     </button>
                   </div>
                 );
@@ -229,39 +225,39 @@ export function ExhibitionsPage() {
       <Modal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Organizer: Create Craft Exhibition"
-        subtitle="Publish a physical fair and accept digital stall applications from home entrepreneurs"
+        title={t('createTitle')}
+        subtitle={t('createSubtitle')}
       >
         <form onSubmit={handleCreateEx} className="space-y-4">
           <div>
-            <label htmlFor="ex-name" className="block text-xs font-bold mb-1">Exhibition Event Name *</label>
-            <input id="ex-name" required value={exForm.name} onChange={(e) => setExForm({ ...exForm, name: e.target.value })} placeholder="e.g. Salem Women Craft & Loom Expo 2027" className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
+            <label htmlFor="ex-name" className="block text-xs font-bold mb-1">{t('fields.eventName')}</label>
+            <input id="ex-name" required value={exForm.name} onChange={(e) => setExForm({ ...exForm, name: e.target.value })} placeholder={t('fields.eventNamePlaceholder')} className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="ex-loc" className="block text-xs font-bold mb-1">Venue & City *</label>
+              <label htmlFor="ex-loc" className="block text-xs font-bold mb-1">{t('fields.venue')}</label>
               <input id="ex-loc" required value={exForm.location} onChange={(e) => setExForm({ ...exForm, location: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
             </div>
             <div>
-              <label htmlFor="ex-org" className="block text-xs font-bold mb-1">Organizer Name *</label>
+              <label htmlFor="ex-org" className="block text-xs font-bold mb-1">{t('fields.organizer')}</label>
               <input id="ex-org" required value={exForm.organizer} onChange={(e) => setExForm({ ...exForm, organizer: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
             </div>
             <div>
-              <label htmlFor="ex-s" className="block text-xs font-bold mb-1">Start Date *</label>
+              <label htmlFor="ex-s" className="block text-xs font-bold mb-1">{t('fields.startDate')}</label>
               <input id="ex-s" type="date" required value={exForm.startDate} onChange={(e) => setExForm({ ...exForm, startDate: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
             </div>
             <div>
-              <label htmlFor="ex-e" className="block text-xs font-bold mb-1">End Date *</label>
+              <label htmlFor="ex-e" className="block text-xs font-bold mb-1">{t('fields.endDate')}</label>
               <input id="ex-e" type="date" required value={exForm.endDate} onChange={(e) => setExForm({ ...exForm, endDate: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
             </div>
           </div>
           <div>
-            <label htmlFor="ex-desc" className="block text-xs font-bold mb-1">Event Description *</label>
+            <label htmlFor="ex-desc" className="block text-xs font-bold mb-1">{t('fields.description')}</label>
             <textarea id="ex-desc" required rows={3} value={exForm.description} onChange={(e) => setExForm({ ...exForm, description: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#245B45]/20 text-sm" />
           </div>
           <div className="flex justify-end gap-3 pt-2 border-t border-[#245B45]/10">
-            <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer">Cancel</button>
-            <button type="submit" className="px-5 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer">Publish Exhibition</button>
+            <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 rounded-xl border border-[#245B45]/20 text-xs font-semibold cursor-pointer">{t('actions.cancel')}</button>
+            <button type="submit" className="px-5 py-2 rounded-xl bg-[#245B45] text-white text-xs font-bold cursor-pointer">{t('actions.publish')}</button>
           </div>
         </form>
       </Modal>

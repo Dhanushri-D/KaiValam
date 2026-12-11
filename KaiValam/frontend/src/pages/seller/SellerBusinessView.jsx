@@ -431,20 +431,6 @@ export function SellerQrStoreView() {
             ))}
           </div>
 
-          <div className="p-4 rounded-2xl bg-[#FFF8EB] border border-[#E7AE43] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-bold text-[#8F6111]">Hackathon Live Demo Shortcut</div>
-              <div className="text-xs text-[#252525]/80">Simulate a visitor scanning this QR code right now:</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => openStorefront(currentSeller.slug)}
-              className="px-4 py-2.5 rounded-xl bg-[#245B45] hover:bg-[#1A4433] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-[#E7AE43]" />
-              Simulate QR Scan → Open Store
-            </button>
-          </div>
         </div>
       </div>
     </div>

@@ -17,7 +17,7 @@ import { StatusBadge } from '../../components/StatusBadge';
 import { Modal } from '../../components/Modal';
 
 export function InventoryView({ onProcureMaterial }) {
-  const { state, saveMaterial, adjustMaterialStock, globalSearch } = useErp();
+  const { state, saveMaterial, deleteMaterial, adjustMaterialStock, globalSearch } = useErp();
   const { t } = useTranslation(['inventory', 'common']);
 
   const [catFilter, setCatFilter] = useState('All');
@@ -27,19 +27,19 @@ export function InventoryView({ onProcureMaterial }) {
 
   const [matForm, setMatForm] = useState({
     name: '',
-    category: 'Yarns & Threads',
-    availableQty: 10,
-    unit: 'kg',
-    minStockLevel: 5,
-    storageLocation: 'Rack A1',
-    avgPurchasePrice: 350,
+    category: '',
+    availableQty: '',
+    unit: '',
+    minStockLevel: '',
+    storageLocation: '',
+    avgPurchasePrice: '',
     supplierName: state.suppliers[0]?.name || '',
   });
 
   const [txForm, setTxForm] = useState({
-    materialId: state.rawMaterials[0]?.id || 'MAT-01',
+    materialId: state.rawMaterials[0]?.id || '',
     txType: 'Stock Received',
-    quantity: 5,
+    quantity: '',
     reference: '',
     note: '',
   });
@@ -74,12 +74,12 @@ export function InventoryView({ onProcureMaterial }) {
     setEditingMat(null);
     setMatForm({
       name: '',
-      category: 'Yarns & Threads',
-      availableQty: 10,
-      unit: 'kg',
-      minStockLevel: 5,
-      storageLocation: 'Rack A3',
-      avgPurchasePrice: 300,
+      category: '',
+      availableQty: '',
+      unit: '',
+      minStockLevel: '',
+      storageLocation: '',
+      avgPurchasePrice: '',
       supplierName: state.suppliers[0]?.name || '',
     });
     setMatModalOpen(true);
@@ -101,7 +101,7 @@ export function InventoryView({ onProcureMaterial }) {
   };
 
   const openTx = (materialId, txType) => {
-    setTxForm({ materialId, txType, quantity: 2, reference: '', note: '' });
+    setTxForm({ materialId: materialId || '', txType, quantity: '', reference: '', note: '' });
     setTxModalOpen(true);
   };
 
@@ -117,6 +117,7 @@ export function InventoryView({ onProcureMaterial }) {
           <button
             type="button"
             onClick={() => openTx(state.rawMaterials[0]?.id, 'Stock Received')}
+            disabled={state.rawMaterials.length === 0}
             className="px-3.5 py-2 rounded-xl bg-white border border-[#245B45]/20 text-xs font-bold text-[#245B45] flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowDownLeft className="w-4 h-4" /> Record Movement
@@ -244,6 +245,16 @@ export function InventoryView({ onProcureMaterial }) {
                       <button type="button" onClick={() => openEditMat(m)} className="p-1.5 rounded-lg bg-[#F8F6F0] text-[#245B45] cursor-pointer" aria-label="Edit material">
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`Remove ${m.name} from your inventory?`)) deleteMaterial(m.id);
+                        }}
+                        className="p-1.5 rounded-lg bg-rose-50 text-rose-700 cursor-pointer"
+                        aria-label={`Delete ${m.name}`}
+                      >
+                        <span aria-hidden="true">×</span>
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -284,16 +295,16 @@ export function InventoryView({ onProcureMaterial }) {
       {/* Add/Edit Material Modal */}
       <Modal open={matModalOpen} onClose={() => setMatModalOpen(false)} title={editingMat ? `Edit Material • ${editingMat.name}` : 'Add New Raw Material'}>
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            saveMaterial({
+            const saved = await saveMaterial({
               ...(editingMat || {}),
               ...matForm,
               availableQty: Number(matForm.availableQty) || 0,
               minStockLevel: Number(matForm.minStockLevel) || 0,
               avgPurchasePrice: Number(matForm.avgPurchasePrice) || 0,
             });
-            setMatModalOpen(false);
+            if (saved) setMatModalOpen(false);
           }}
           className="space-y-4"
         >
@@ -337,10 +348,9 @@ export function InventoryView({ onProcureMaterial }) {
       {/* Stock Movement Modal */}
       <Modal open={txModalOpen} onClose={() => setTxModalOpen(false)} title="Record Stock Movement">
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            adjustMaterialStock(txForm);
-            setTxModalOpen(false);
+            if (await adjustMaterialStock(txForm)) setTxModalOpen(false);
           }}
           className="space-y-4"
         >

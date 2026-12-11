@@ -8,5 +8,6 @@ import java.util.List;
 public interface PurchaseRequestRepository extends MongoRepository<PurchaseRequest, String> {
     List<PurchaseRequest> findByStatusNot(String status);
     List<PurchaseRequest> findByOrderId(String orderId);
+    List<PurchaseRequest> findByCreatedByUserIdOrderByCreatedAtDesc(String createdByUserId);
 }
 

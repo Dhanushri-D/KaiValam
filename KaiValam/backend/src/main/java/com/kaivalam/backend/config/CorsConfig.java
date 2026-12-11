@@ -20,7 +20,8 @@ public class CorsConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        List<String> normalizedOrigins = appProperties.getCors().getAllowedOrigins().stream()
+        List<String> rawOrigins = appProperties.getCors().getAllowedOrigins();
+        List<String> normalizedOrigins = (rawOrigins == null ? List.<String>of() : rawOrigins).stream()
                 .filter(origin -> origin != null && !origin.isBlank())
                 .map(origin -> origin.trim().replaceAll("/+$", ""))
                 .toList();

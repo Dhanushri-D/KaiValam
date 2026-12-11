@@ -50,6 +50,7 @@ export const erpApi = {
   // Materials & Inventory
   getMaterials: () => apiClient.get('/materials'),
   saveMaterial: (payload) => apiClient.post('/materials', payload),
+  deleteMaterial: (id) => apiClient.delete(`/materials/${id}`),
   getInventory: () => apiClient.get('/inventory'),
   adjustInventory: (payload) => apiClient.post('/inventory/adjust', payload),
   getInventoryTransactions: (params) => apiClient.get('/inventory-transactions', { params }),
@@ -59,11 +60,19 @@ export const erpApi = {
   upsertSupplierListing: (payload) => apiClient.post('/supplier-listings', payload),
   getExternalQuotes: () => apiClient.get('/external-supplier-quotes'),
   createExternalQuote: (payload) => apiClient.post('/external-supplier-quotes', payload),
+  updateExternalQuote: (id, payload) => apiClient.put(`/external-supplier-quotes/${id}`, payload),
+  deleteExternalQuote: (id) => apiClient.delete(`/external-supplier-quotes/${id}`),
   compareQuotes: (materialId, quantity) =>
     apiClient.get('/procurement/compare', { params: { materialId, quantity } }),
   getPurchaseRequests: () => apiClient.get('/purchase-requests'),
+  createPurchaseRequest: (payload) => apiClient.post('/purchase-requests', payload),
+  updatePurchaseRequestLine: (id, materialId, requiredQty) =>
+    apiClient.patch(`/purchase-requests/${id}/lines/${materialId}`, { requiredQty }),
+  deletePurchaseRequest: (id) => apiClient.delete(`/purchase-requests/${id}`),
   getPurchaseOrders: () => apiClient.get('/purchase-orders'),
   createPurchaseOrder: (payload) => apiClient.post('/purchase-orders', payload),
+  updatePurchaseOrder: (id, payload) => apiClient.put(`/purchase-orders/${id}`, payload),
+  deletePurchaseOrder: (id) => apiClient.delete(`/purchase-orders/${id}`),
   updatePoStatus: (id, status) => apiClient.patch(`/purchase-orders/${id}/status`, { status }),
   getGoodsReceipts: () => apiClient.get('/goods-receipts'),
   confirmGoodsReceipt: (payload) => apiClient.post('/goods-receipts', payload),

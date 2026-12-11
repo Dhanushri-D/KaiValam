@@ -1,0 +1,39 @@
+{
+  "badge": "Offline Exhibition Stalls × Online Digital Storefronts",
+  "title": "Exhibitions & Craft Fairs — Scan Stall QR, Shop Forever",
+  "description": "Discover upcoming handmade exhibitions across Tamil Nadu, explore participating digital stall profiles, scan stall QR codes, and connect directly with home-based makers.",
+  "organizerCreate": "Organizer: Create Exhibition",
+  "sellerApply": "Seller: Apply for Stall",
+  "journeyTitle": "Offline-to-Online Customer Journey",
+  "journey": [
+    "1. Visit Craft Fair Stall",
+    "2. Scan Seller Stall QR",
+    "3. Digital Store Opens",
+    "4. Browse Full Catalogue",
+    "5. Order Online / Custom",
+    "6. Reorder After Fair"
+  ],
+  "upcoming": "Upcoming Craft Exhibitions ({{count}})",
+  "digitalStallsActive": "Digital Stalls Active",
+  "viewingStalls": "Viewing Stalls ↓",
+  "viewStalls": "View Stalls →",
+  "directory": "Digital Stall Directory",
+  "directoryDescription": "Scan any stall’s QR code or click Open to visit that maker’s independent storefront.",
+  "applicationsOpen": "Stall applications are open for this exhibition! Switch to the Seller Portal → Exhibitions & Stalls to apply.",
+  "simulateQr": "Simulate QR Scan → Visit Store",
+  "createTitle": "Organizer: Create Craft Exhibition",
+  "createSubtitle": "Publish a physical fair and accept digital stall applications from home entrepreneurs.",
+  "fields": {
+    "eventName": "Exhibition Event Name *",
+    "eventNamePlaceholder": "e.g. Salem Women Craft & Loom Expo 2027",
+    "venue": "Venue & City *",
+    "organizer": "Organizer Name *",
+    "startDate": "Start Date *",
+    "endDate": "End Date *",
+    "description": "Event Description *"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "publish": "Publish Exhibition"
+  }
+}
